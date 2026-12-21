@@ -1,0 +1,24 @@
+# Secrets
+.env
+
+# Virtual environments
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Runtime files (user uploads, generated PDFs)
+instance/uploads/*
+instance/pdfs/*
+app/static/uploads/*
+!instance/uploads/.gitkeep
+!instance/pdfs/.gitkeep
+!app/static/uploads/.gitkeep
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

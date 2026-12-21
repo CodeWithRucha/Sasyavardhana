@@ -1,0 +1,21 @@
+# Web
+Flask>=3.0,<4
+flask-cors
+python-dotenv
+requests
+
+# Database
+pymongo
+
+# Machine learning and images
+tensorflow
+numpy
+pandas
+scikit-learn
+joblib
+pillow
+opencv-python-headless
+
+# AI and PDF
+google-generativeai
+reportlab
