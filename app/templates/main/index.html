@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+
+{% block title %}Smart farming for grape growers{% endblock %}
+
+{% block styles %}
+<style>
+    .home-hero { position: relative; overflow: hidden; background: linear-gradient(180deg, var(--sv-green-50) 0%, var(--sv-bg) 100%); padding: 4.5rem 0 5rem; }
+    .home-hero h1 { font-size: clamp(2.1rem, 4.6vw, 3.4rem); font-weight: 700; line-height: 1.12; letter-spacing: -.02em; }
+    .home-hero h1 span { color: var(--sv-green-600); }
+    .home-hero .lead { color: var(--sv-muted); font-size: 1.1rem; max-width: 540px; }
+    .home-hero-media { position: relative; }
+    .home-hero-media img { width: 100%; aspect-ratio: 4 / 3.4; object-fit: cover; border-radius: var(--sv-radius-lg); box-shadow: var(--sv-shadow-lg); }
+    .home-float { position: absolute; background: #fff; border-radius: var(--sv-radius); box-shadow: var(--sv-shadow-lg); padding: .9rem 1rem; display: flex; gap: .8rem; align-items: center; animation: homeFloat 5s ease-in-out infinite; }
+    .home-float.one { left: -24px; bottom: 36px; }
+    .home-float.two { right: -16px; top: 28px; animation-delay: -2.5s; }
+    .home-float .sv-feature-icon { margin: 0; width: 42px; height: 42px; font-size: 1.05rem; }
+    .home-float strong { display: block; font-size: .95rem; }
+    .home-float small { color: var(--sv-muted); }
+    @keyframes homeFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+    @media (max-width: 991.98px) { .home-float.one { left: 12px; } .home-float.two { right: 12px; } }
+    @media (prefers-reduced-motion: reduce) { .home-float { animation: none; } }
+    .home-stats { border-top: 1px solid var(--sv-border); margin-top: 2.25rem; padding-top: 1.5rem; }
+    .home-stats .num { font-size: 1.6rem; font-weight: 700; color: var(--sv-text); line-height: 1.1; }
+    .home-stats .lbl { color: var(--sv-muted); font-size: .85rem; }
+    .home-tool { height: 100%; }
+    .home-tool h3 { font-size: 1.1rem; margin-bottom: .4rem; }
+    .home-tool p { color: var(--sv-muted); font-size: .93rem; margin-bottom: 1rem; }
+    .home-step { position: relative; padding-left: 4rem; }
+    .home-step .n { position: absolute; left: 0; top: 0; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--sv-green-600); color: #fff; font-weight: 700; font-size: 1.1rem; box-shadow: 0 0 0 6px var(--sv-green-100); }
+    .home-step h3 { font-size: 1.1rem; }
+    .home-step p { color: var(--sv-muted); margin: 0; }
+    .home-check li { display: flex; gap: .7rem; margin-bottom: .8rem; }
+    .home-check i { color: var(--sv-green-600); margin-top: .25rem; }
+    .home-planner-img { border-radius: var(--sv-radius-lg); box-shadow: var(--sv-shadow-lg); width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+    .home-band { background: linear-gradient(135deg, var(--sv-green-800), var(--sv-green-600)); color: #fff; border-radius: var(--sv-radius-lg); padding: 3rem; position: relative; overflow: hidden; }
+    .home-band::after { content: ""; position: absolute; width: 360px; height: 360px; right: -120px; bottom: -160px; border-radius: 50%; background: rgba(255, 255, 255, .08); }
+    .home-band h2 { color: #fff; }
+    .home-band p { color: rgba(255, 255, 255, .85); }
+    .home-split { border-radius: var(--sv-radius-lg); padding: 2.25rem; height: 100%; }
+</style>
+{% endblock %}
+
+{% block content %}
+{% set logged_in = session.get('user_id') %}
+
+<!-- Hero -->
+<section class="home-hero">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="sv-badge mb-3"><i class="fas fa-seedling"></i> AI for grape growers</span>
+                <h1 class="mb-3">Healthier vines.<br><span>Better harvests.</span></h1>
+                <p class="lead mb-4">Snap a leaf to catch disease early, see the risk coming from the weather, plan every task of the season and ask an AI agronomist in your own language.</p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ url_for('disease.grapeDis') }}" class="btn btn-primary btn-lg"><i class="fas fa-camera me-2"></i>Check a leaf now</a>
+                    {% if logged_in %}
+                        <a href="{{ url_for('farm.dashboard') }}" class="btn btn-outline-primary btn-lg">Go to my dashboard</a>
+                    {% else %}
+                        <a href="{{ url_for('auth.signup') }}" class="btn btn-outline-primary btn-lg">Create free account</a>
+                    {% endif %}
+                </div>
+                <div class="row home-stats g-3">
+                    <div class="col-4"><div class="num">98%</div><div class="lbl">accuracy on test leaves</div></div>
+                    <div class="col-4"><div class="num">7</div><div class="lbl">grape varieties advised</div></div>
+                    <div class="col-4"><div class="num">10+</div><div class="lbl">Indian languages</div></div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="home-hero-media">
+                    <img src="{{ url_for('static', filename='images/landing-bg.png') }}" alt="Grape plant being checked with smart technology">
+                    <div class="home-float one">
+                        <div class="sv-feature-icon"><i class="fas fa-leaf"></i></div>
+                        <div><strong>Black rot detected</strong><small>96% confidence · treatment ready</small></div>
+                    </div>
+                    <div class="home-float two">
+                        <div class="sv-feature-icon is-amber"><i class="fas fa-cloud-sun-rain"></i></div>
+                        <div><strong>Mildew risk: high</strong><small>Humid week ahead</small></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Tools -->
+<section class="sv-section" id="features">
+    <div class="container">
+        <div class="text-center mx-auto mb-5" style="max-width:680px">
+            <span class="sv-eyebrow">Smart tools</span>
+            <h2 class="sv-section-title">Everything a grape farm needs, in one place</h2>
+            <p class="sv-section-lead mx-auto">Free tools you can use right away. Create an account to save farms, schedules and alerts.</p>
+        </div>
+        <div class="row g-4">
+            {% set tools = [
+                ('disease.grapeDis', 'fa-leaf', '', 'Leaf disease detection', 'Upload or take a photo of a leaf. Get the disease, confidence and a treatment plan in seconds.'),
+                ('weather.disease_weather', 'fa-virus', 'is-amber', 'Disease risk forecast', 'Uses temperature, humidity, wind and rain to warn you before diseases spread.'),
+                ('weather.weather1', 'fa-cloud-sun', 'is-blue', 'Farm weather', 'Live conditions and a 5-day forecast for your village or GPS location.'),
+                ('grape_variety.grapetyperec', 'fa-wine-bottle', 'is-grape', 'Variety advisor', 'Enter soil and climate details and get the grape variety best suited to your land.'),
+                ('chatbot.chatbot', 'fa-robot', '', 'AI farm assistant', 'Ask anything about grapes by text, voice or photo, in English, Hindi, Marathi and more.'),
+                ('main.farm_planner', 'fa-calendar-check', 'is-amber', 'Farm planner', 'Lay out your vineyard, follow a stage-by-stage schedule and get alerts on time.'),
+            ] %}
+            {% for endpoint, icon, tone, title, text in tools %}
+            <div class="col-md-6 col-lg-4 sv-reveal">
+                <a href="{{ url_for(endpoint) }}" class="sv-stretched">
+                    <div class="sv-card sv-card-hover home-tool">
+                        <div class="sv-feature-icon {{ tone }}"><i class="fas {{ icon }}"></i></div>
+                        <h3>{{ title }}</h3>
+                        <p>{{ text }}</p>
+                        <span class="sv-link-arrow sv-text-green">Open <i class="fas fa-arrow-right"></i></span>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- How it works -->
+<section class="sv-section sv-section-alt">
+    <div class="container">
+        <div class="row g-5 align-items-center">
+            <div class="col-lg-5">
+                <span class="sv-eyebrow">How it works</span>
+                <h2 class="sv-section-title">From photo to treatment in three steps</h2>
+                <p class="sv-section-lead">Our model was trained on thousands of grape leaf photos and recognises black rot, leaf blight, ESCA (black measles) and healthy leaves.</p>
+                <a href="{{ url_for('disease.indexDis') }}" class="sv-link-arrow mt-2">Learn about grape leaf diseases <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div class="col-lg-7">
+                <div class="d-grid gap-4">
+                    <div class="home-step sv-reveal"><span class="n">1</span><h3>Take a clear photo</h3><p>One leaf, top side, in daylight. Upload it or use your phone camera.</p></div>
+                    <div class="home-step sv-reveal"><span class="n">2</span><h3>Get an instant diagnosis</h3><p>See the most likely condition and how confident the model is.</p></div>
+                    <div class="home-step sv-reveal"><span class="n">3</span><h3>Act on the advice</h3><p>Follow symptoms, prevention and spray suggestions, then buy what you need from the shop.</p></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Planner -->
+<section class="sv-section">
+    <div class="container">
+        <div class="row g-5 align-items-center">
+            <div class="col-lg-6 order-lg-2">
+                <span class="sv-eyebrow">Farm planner</span>
+                <h2 class="sv-section-title">Plan the whole season with confidence</h2>
+                <ul class="list-unstyled home-check mt-4 mb-4">
+                    <li><i class="fas fa-circle-check"></i><span>Vineyard layout with plant count and spacing for your plot size</span></li>
+                    <li><i class="fas fa-circle-check"></i><span>Stage-by-stage task schedule from pruning to harvest</span></li>
+                    <li><i class="fas fa-circle-check"></i><span>Weather insights and alerts for every farm</span></li>
+                    <li><i class="fas fa-circle-check"></i><span>Connect with an expert consultant who can review your farm</span></li>
+                    <li><i class="fas fa-circle-check"></i><span>Download your farm plan as a PDF report</span></li>
+                </ul>
+                <a href="{{ url_for('main.farm_planner') }}" class="btn btn-primary">{{ 'Open my farm planner' if logged_in else 'Start planning for free' }}</a>
+            </div>
+            <div class="col-lg-6 order-lg-1 sv-reveal">
+                <img class="home-planner-img" src="{{ url_for('static', filename='images/seedling.jpg') }}" alt="Young grape seedlings ready for planting" loading="lazy">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Consultants and shop -->
+<section class="sv-section pt-0">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-6 sv-reveal">
+                <div class="home-split sv-bg-soft">
+                    <div class="sv-feature-icon is-grape"><i class="fas fa-user-tie"></i></div>
+                    <h3 class="h4">Are you an agriculture consultant?</h3>
+                    <p class="text-muted">Join Sasyavardhana to support farmers: see their farms and schedules, and leave advice directly on their plans.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{{ url_for('consultant.consultant_signup') }}" class="btn btn-primary">Join as consultant</a>
+                        <a href="{{ url_for('consultant.consultant_login') }}" class="btn btn-outline-primary">Consultant log in</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 sv-reveal">
+                <div class="home-split" style="background:#fff4e3">
+                    <div class="sv-feature-icon is-amber"><i class="fas fa-store"></i></div>
+                    <h3 class="h4">Shop vineyard supplies</h3>
+                    <p class="text-muted">Fungicides for the diseases we detect, healthy seedlings, organic inputs and tools, all in one store.</p>
+                    <a href="{{ url_for('shop.shop') }}" class="btn btn-accent">Visit the shop</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Final call to action -->
+{% if not logged_in %}
+<section class="pb-2">
+    <div class="container">
+        <div class="home-band sv-reveal">
+            <div class="row align-items-center g-4 position-relative" style="z-index:1">
+                <div class="col-lg-8">
+                    <h2 class="h3 mb-2">Ready to grow smarter?</h2>
+                    <p class="mb-0">Create a free account to save your farms, get a season plan and receive alerts.</p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a href="{{ url_for('auth.signup') }}" class="btn btn-accent btn-lg">Create free account</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

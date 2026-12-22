@@ -31,13 +31,6 @@ def get_grape_disease_model():
 
 
 @lru_cache(maxsize=None)
-def get_apple_disease_model():
-    """CNN that classifies apple photos (Blotch, Healthy, Rotten, Scab)."""
-    import tensorflow as tf
-    return tf.keras.models.load_model(_path("apple_disease_model.h5"))
-
-
-@lru_cache(maxsize=None)
 def get_weather_disease_model():
     """Predicts likely grape disease from weather readings."""
     from tensorflow.keras.models import load_model

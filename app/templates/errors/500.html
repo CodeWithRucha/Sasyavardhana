@@ -1,23 +1,22 @@
 {% extends 'base.html' %}
 
-{% block title %}Server Error - Personal Farm Planner{% endblock %}
+{% block title %}Something went wrong{% endblock %}
 
 {% block content %}
-<div class="container">
-    <div class="error-container">
-        <h1 class="display-1 text-muted">500</h1>
-        <h2 class="mb-4">Server Error</h2>
-        <p class="lead mb-4">Sorry, something went wrong on our end. We're working to fix the issue as soon as possible.</p>
-        <div>
-            <a href="{{ url_for('main.index') }}" class="btn btn-primary">
-                <i class="fas fa-home me-2"></i>Return to Home
-            </a>
+<section class="sv-section">
+    <div class="container text-center" style="max-width:640px">
+        <div class="sv-feature-icon mx-auto mb-4" style="width:84px;height:84px;font-size:2rem;border-radius:24px"><i class="fas fa-triangle-exclamation"></i></div>
+        <p class="sv-eyebrow mb-2">Error 500</p>
+        <h1 class="sv-section-title">Something went wrong</h1>
+        <p class="sv-section-lead mx-auto mb-4">An unexpected error happened on our side. Please try again in a moment.</p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a href="{{ url_for('main.index') }}" class="btn btn-primary"><i class="fas fa-house me-2"></i>Back to home</a>
             {% if session.get('user_id') %}
-                <a href="{{ url_for('farm.dashboard') }}" class="btn btn-outline-primary ms-2">
-                    <i class="fas fa-tachometer-alt me-2"></i>Go to Dashboard
-                </a>
+                <a href="{{ url_for('farm.dashboard') }}" class="btn btn-outline-primary"><i class="fas fa-gauge me-2"></i>My dashboard</a>
+            {% else %}
+                <a href="{{ url_for('disease.grapeDis') }}" class="btn btn-outline-primary"><i class="fas fa-leaf me-2"></i>Check a leaf</a>
             {% endif %}
         </div>
     </div>
-</div>
-{% endblock %} 
+</section>
+{% endblock %}

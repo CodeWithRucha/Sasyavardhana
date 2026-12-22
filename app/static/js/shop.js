@@ -1,35 +1,11 @@
-document.addEventListener('DOMContentLoaded', function() {
-    // Add to cart functionality
-    document.querySelectorAll('.add-to-cart-form').forEach(form => {
-        form.addEventListener('submit', function(e) {
-            e.preventDefault();
-            const quantity = this.querySelector('input[name="quantity"]').value;
-            const productId = this.getAttribute('data-product-id');
-            
-            // Create a form and submit it
-            const newForm = document.createElement('form');
-            newForm.method = 'POST';
-            newForm.action = `/add-to-cart/${productId}`;
-            
-            const quantityInput = document.createElement('input');
-            quantityInput.type = 'hidden';
-            quantityInput.name = 'quantity';
-            quantityInput.value = quantity;
-            
-            newForm.appendChild(quantityInput);
-            document.body.appendChild(newForm);
-            newForm.submit();
+/* Shop pages: shared helpers.
+   Product cards now use plain POST forms; the product page quantity form is handled in product-detail.js. */
+document.addEventListener('DOMContentLoaded', function () {
+    // Show a spinner on add-to-cart buttons while the form submits
+    document.querySelectorAll('.product-card form button[type="submit"]').forEach(function (btn) {
+        btn.closest('form').addEventListener('submit', function () {
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
         });
     });
-    
-    // Flash message auto-dismiss
-    const flashMessages = document.querySelectorAll('.flash-message');
-    flashMessages.forEach(message => {
-        setTimeout(() => {
-            message.style.opacity = '0';
-            setTimeout(() => {
-                message.remove();
-            }, 300);
-        }, 3000);
-    });
-}); 
+});

@@ -1,43 +1,30 @@
-{% extends 'base.html' %}
+{% extends 'auth/_layout.html' %}
+{% from 'auth/_fields.html' import input %}
 
-{% block title %}Login - Personal Farm Planner{% endblock %}
+{% block title %}Log in{% endblock %}
 
-{% block content %}
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-6 col-lg-5">
-            <div class="card shadow-lg border-0 rounded-lg mt-5">
-                <div class="card-header bg-primary text-white text-center py-4">
-                    <h3 class="my-2"><i class="fas fa-sign-in-alt me-2"></i>Sign In</h3>
-                </div>
-                <div class="card-body p-4">
-                    <form method="POST" action="{{ url_for('auth.login') }}">
-                        <div class="mb-3">
-                            <label for="email" class="form-label">Email</label>
-                            <div class="input-group">
-                                <span class="input-group-text"><i class="fas fa-envelope"></i></span>
-                                <input type="email" class="form-control" id="email" name="email" required placeholder="Enter your email">
-                            </div>
-                        </div>
-                        
-                        <div class="mb-4">
-                            <label for="password" class="form-label">Password</label>
-                            <div class="input-group">
-                                <span class="input-group-text"><i class="fas fa-lock"></i></span>
-                                <input type="password" class="form-control" id="password" name="password" required placeholder="Enter your password">
-                            </div>
-                        </div>
-                        
-                        <div class="d-grid">
-                            <button type="submit" class="btn btn-primary btn-lg">Sign In</button>
-                        </div>
-                    </form>
-                </div>
-                <div class="card-footer text-center py-3">
-                    <div class="small">Don't have an account? <a href="{{ url_for('auth.signup') }}">Sign up now</a></div>
-                </div>
-            </div>
-        </div>
+{% block auth_side %}
+<h2>Welcome back</h2>
+<p>Log in to see your farms, today's tasks and the latest alerts.</p>
+<ul>
+    <li><i class="fas fa-circle-check"></i><span>Season schedules for every farm</span></li>
+    <li><i class="fas fa-circle-check"></i><span>Weather insights and disease alerts</span></li>
+    <li><i class="fas fa-circle-check"></i><span>Advice from your consultant</span></li>
+</ul>
+{% endblock %}
+
+{% block auth_form %}
+<h1>Farmer log in</h1>
+<p class="text-muted mb-4">Use the email and password you signed up with.</p>
+<form method="POST" action="{{ url_for('auth.login', next=request.args.get('next')) }}">
+    {{ input('email', 'Email', 'fa-envelope', 'email', 'you@example.com', 'autocomplete="email" autofocus') }}
+    {{ input('password', 'Password', 'fa-lock', 'password', 'Your password', 'autocomplete="current-password"') }}
+    <div class="d-grid mt-4">
+        <button type="submit" class="btn btn-primary btn-lg">Log in</button>
     </div>
+</form>
+<div class="auth-switch d-flex flex-column flex-sm-row justify-content-between gap-2">
+    <span>New here? <a href="{{ url_for('auth.signup') }}" class="fw-semibold">Create an account</a></span>
+    <a href="{{ url_for('consultant.consultant_login') }}" class="text-muted"><i class="fas fa-user-tie me-1"></i>Consultant log in</a>
 </div>
-{% endblock %} 
+{% endblock %}

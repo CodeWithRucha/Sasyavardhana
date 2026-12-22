@@ -12,13 +12,14 @@ __pycache__/
 # Runtime files (user uploads, generated PDFs)
 instance/uploads/*
 instance/pdfs/*
-app/static/uploads/*
 !instance/uploads/.gitkeep
 !instance/pdfs/.gitkeep
-!app/static/uploads/.gitkeep
 
 # Editors and OS
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Large model file (289 MB, over GitHub's 100 MB limit) - share it separately
+ml_models/grape_variety_model.pkl

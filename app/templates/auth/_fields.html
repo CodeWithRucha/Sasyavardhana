@@ -1,0 +1,14 @@
+{# Form field helpers for the auth pages. #}
+{% macro input(id, label, icon, type='text', placeholder='', attrs='', help='') %}
+<div class="mb-3">
+    <label for="{{ id }}" class="form-label">{{ label }}</label>
+    <div class="input-group">
+        <span class="input-group-text"><i class="fas {{ icon }}"></i></span>
+        <input type="{{ type }}" class="form-control" id="{{ id }}" name="{{ id }}" placeholder="{{ placeholder }}" required {{ attrs|safe }}>
+        {% if type == 'password' %}
+        <button class="btn btn-outline-secondary" type="button" data-toggle-password="{{ id }}" aria-label="Show password" style="border-color:var(--sv-border)"><i class="fas fa-eye"></i></button>
+        {% endif %}
+    </div>
+    {% if help %}<div class="form-text">{{ help }}</div>{% endif %}
+</div>
+{% endmacro %}

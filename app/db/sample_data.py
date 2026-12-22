@@ -62,45 +62,6 @@ def load_sample_data():
         },
         {
             '_id': ObjectId(),
-            'name': 'AppleGuard Complete',
-            'description': 'All-in-one solution for apple orchards, targeting apple scab, fire blight, and codling moth. This systemic pesticide provides both preventive and curative action.',
-            'price': 1499.99,
-            'image': 'appleguard.jpg',
-            'category': 'pesticides',
-            'stock': 15,
-            'rating': 5,
-            'review_count': 56,
-            'usage': 'Apply 10ml per liter of water every 10-14 days during growing season',
-            'certification': 'USDA Approved'
-        },
-        {
-            '_id': ObjectId(),
-            'name': 'OrchardShield Fungicide',
-            'description': 'Specialized fungicide for apple orchards, effective against apple scab, powdery mildew, and cedar apple rust. Rainfast within 1 hour of application.',
-            'price': 1199.00,
-            'image': 'orchardshield.jpg',
-            'category': 'pesticides',
-            'stock': 22,
-            'rating': 2,
-            'review_count': 34,
-            'usage': 'Mix 7ml per liter of water and apply as a foliar spray',
-            'certification': 'EPA Registered'
-        },
-        {
-            '_id': ObjectId(),
-            'name': 'ApplePro Insect Control',
-            'description': 'Targeted insecticide for apple maggot, codling moth, and apple aphids. Provides up to 21 days of protection with a single application.',
-            'price': 999.50,
-            'image': 'appleproinsect.jpg',
-            'category': 'pesticides',
-            'stock': 20,
-            'rating': 4,
-            'review_count': 31,
-            'usage': 'Apply 5ml per liter of water, best used at first sign of infestation',
-            'certification': 'OMRI Listed'
-        },
-        {
-            '_id': ObjectId(),
             'name': 'Grape Seedlings - Cabernet Sauvignon',
             'description': 'Premium Cabernet Sauvignon grape vine seedlings, grafted onto phylloxera-resistant rootstock. These hardy vines produce excellent wine grapes with rich flavor profiles.',
             'price': 499.99,
@@ -111,19 +72,6 @@ def load_sample_data():
             'review_count': 48,
             'usage': 'Plant in well-drained soil with full sun exposure',
             'certification': 'Virus-Free Certified'
-        },
-        {
-            '_id': ObjectId(),
-            'name': 'Apple Tree Sapling - Honeycrisp',
-            'description': 'Honeycrisp apple tree saplings, known for producing sweet, crisp apples with excellent storage quality. These 2-year-old saplings will begin fruiting within 2-3 years.',
-            'price': 799.00,
-            'image': 'appletreesapling.jpg',
-            'category': 'seedlings',
-            'stock': 25,
-            'rating': 3,
-            'review_count': 52,
-            'usage': 'Requires cross-pollination with another apple variety',
-            'certification': 'Disease-Free Certified'
         },
         {
             '_id': ObjectId(),
@@ -140,19 +88,6 @@ def load_sample_data():
         },
         {
             '_id': ObjectId(),
-            'name': 'Apple Tree Sapling - Granny Smith',
-            'description': 'Granny Smith apple tree saplings, producing tart green apples perfect for baking and fresh eating. These saplings are grafted onto semi-dwarf rootstock for easier management.',
-            'price': 749.00,
-            'image': 'applegraney.jpg',
-            'category': 'seedlings',
-            'stock': 22,
-            'rating': 4,
-            'review_count': 41,
-            'usage': 'Requires 600-800 chill hours',
-            'certification': 'Disease-Free Certified'
-        },
-        {
-            '_id': ObjectId(),
             'name': 'Organic Compost - Vineyard Blend',
             'description': 'Specially formulated organic compost for vineyards, enriched with mycorrhizal fungi and beneficial bacteria. Improves soil structure and provides slow-release nutrients.',
             'price': 599.99,
@@ -166,21 +101,8 @@ def load_sample_data():
         },
         {
             '_id': ObjectId(),
-            'name': 'Organic Orchard Fertilizer',
-            'description': 'Balanced organic fertilizer specifically designed for fruit trees. Contains essential macro and micronutrients for healthy growth and abundant fruit production.',
-            'price': 649.50,
-            'image': 'orchard_fertilizer.jpg',
-            'category': 'organic',
-            'stock': 35,
-            'rating': 3,
-            'review_count': 39,
-            'usage': 'Apply 1kg per tree in early spring and mid-summer',
-            'certification': 'OMRI Listed, USDA Organic'
-        },
-        {
-            '_id': ObjectId(),
             'name': 'Organic Pest Repellent - Neem Oil',
-            'description': 'Pure neem oil extract, an effective organic solution for controlling a wide range of pests and fungal diseases in vineyards and orchards without harming beneficial insects.',
+            'description': 'Pure neem oil extract, an effective organic solution for controlling a wide range of pests and fungal diseases in vineyards without harming beneficial insects.',
             'price': 399.99,
             'image': 'neem_oil.jpg',
             'category': 'organic',
@@ -206,7 +128,7 @@ def load_sample_data():
         {
             '_id': ObjectId(),
             'name': 'Organic Weed Control Fabric',
-            'description': 'Biodegradable weed control fabric made from organic materials. Suppresses weeds while allowing water and nutrients to reach plant roots. Ideal for vineyards and orchards.',
+            'description': 'Biodegradable weed control fabric made from organic materials. Suppresses weeds while allowing water and nutrients to reach plant roots. Ideal for vineyards.',
             'price': 899.99,
             'image': 'weed_fabric.jpg',
             'category': 'organic',
@@ -422,3 +344,12 @@ def load_sample_data():
         reviews_collection.insert_one(review_data)
     
     print('Sample data loaded successfully!')
+
+# Products that were removed when the shop became grape-only.
+# Deleted on startup so older databases match the current catalogue.
+RETIRED_PRODUCT_NAMES = ['AppleGuard Complete', 'OrchardShield Fungicide', 'ApplePro Insect Control', 'Apple Tree Sapling - Honeycrisp', 'Apple Tree Sapling - Granny Smith', 'Organic Orchard Fertilizer']
+
+
+def remove_retired_products():
+    from app.db.shop import products_collection
+    products_collection.delete_many({"name": {"$in": RETIRED_PRODUCT_NAMES}})

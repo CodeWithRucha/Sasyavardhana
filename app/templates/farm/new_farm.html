@@ -1,26 +1,21 @@
 {% extends 'base.html' %}
+{% from 'partials/_macros.html' import page_header %}
 
-{% block title %}Create New Farm - Personal Farm Planner{% endblock %}
+{% block title %}Add a new farm{% endblock %}
 
 {% block content %}
+<div class="sv-planner">
+{{ page_header('Add a new farm', 'Enter your farm details to start planning your grape cultivation.', 'fa-plus', [('Farm planner', url_for('farm.dashboard'))]) }}
+
+<section class="sv-section-sm">
 <div class="container">
-    <div class="row mb-4">
-        <div class="col-md-12">
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="{{ url_for('farm.dashboard') }}">Dashboard</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">Create New Farm</li>
-                </ol>
-            </nav>
-            <h2 class="mb-3">Create New Farm</h2>
-            <p class="text-muted">Enter your farm details to get started with planning your grape cultivation.</p>
-        </div>
-    </div>
-    
-    <div class="row">
+    <div class="row g-4">
         <div class="col-lg-8">
-            <div class="card shadow-sm border-0">
-                <div class="card-body p-4">
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-seedling me-2"></i>Farm details</h2>
+                </div>
+                <div class="card-body">
                     <form method="POST" action="{{ url_for('farm.new_farm') }}" id="farmForm">
                         <div class="mb-3">
                             <label for="farm_name" class="form-label">Farm Name</label>
@@ -87,31 +82,33 @@
         </div>
         
         <div class="col-lg-4">
-            <div class="card shadow-sm border-0 mb-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h2><i class="fas fa-border-all me-2"></i>Layout preview</h2>
+                </div>
                 <div class="card-body">
-                    <h5 class="card-title">Layout Preview</h5>
-                    <div id="layoutPreview" class="d-flex justify-content-center align-items-center my-3" style="height: 200px; background-color: #f8f9fa; border-radius: 4px;">
-                        <p class="text-muted" id="layoutMessage">Enter farm dimensions to see layout preview</p>
+                    <div id="layoutPreview" class="sv-layout-preview d-flex justify-content-center align-items-center">
+                        <p class="text-muted small text-center px-3 mb-0" id="layoutMessage">Enter farm dimensions to see layout preview</p>
                         <canvas id="layoutCanvas" style="display: none; max-width: 100%;"></canvas>
                     </div>
                     <div id="layoutStats" class="mt-3" style="display: none;">
                         <div class="row text-center">
                             <div class="col-6">
-                                <h6 class="text-primary mb-1" id="totalPlants">0</h6>
+                                <h6 class="sv-text-green fw-bold mb-1" id="totalPlants">0</h6>
                                 <small class="text-muted">Total Plants</small>
                             </div>
                             <div class="col-6">
-                                <h6 class="text-primary mb-1" id="rowsCols">0 × 0</h6>
+                                <h6 class="sv-text-green fw-bold mb-1" id="rowsCols">0 × 0</h6>
                                 <small class="text-muted">Rows × Columns</small>
                             </div>
                         </div>
                         <div class="row text-center mt-3">
                             <div class="col-6">
-                                <h6 class="text-primary mb-1" id="utilizationRate">0%</h6>
+                                <h6 class="sv-text-green fw-bold mb-1" id="utilizationRate">0%</h6>
                                 <small class="text-muted">Utilization</small>
                             </div>
                             <div class="col-6">
-                                <h6 class="text-primary mb-1" id="totalArea">0 m²</h6>
+                                <h6 class="sv-text-green fw-bold mb-1" id="totalArea">0 m²</h6>
                                 <small class="text-muted">Total Area</small>
                             </div>
                         </div>
@@ -119,37 +116,41 @@
                 </div>
             </div>
             
-            <div class="card shadow-sm border-0">
+            <div class="card">
+                <div class="card-header">
+                    <h2><i class="fas fa-ruler-combined me-2"></i>Recommended spacing</h2>
+                </div>
                 <div class="card-body">
-                    <h5 class="card-title">Recommended Spacing</h5>
-                    <p class="text-muted">These are the recommended spacing values for optimal growth of different grape varieties:</p>
+                    <p class="text-muted small">These are the recommended spacing values for optimal growth of different grape varieties:</p>
                     
                     <ul class="list-group list-group-flush">
-                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <li class="list-group-item d-flex justify-content-between align-items-center gap-2 px-0">
                             <span>Thompson Seedless</span>
-                            <span class="badge bg-primary">1.8m × 2.4m</span>
+                            <span class="sv-badge">1.8m × 2.4m</span>
                         </li>
-                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <li class="list-group-item d-flex justify-content-between align-items-center gap-2 px-0">
                             <span>Flame Seedless</span>
-                            <span class="badge bg-primary">1.8m × 2.4m</span>
+                            <span class="sv-badge">1.8m × 2.4m</span>
                         </li>
-                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <li class="list-group-item d-flex justify-content-between align-items-center gap-2 px-0">
                             <span>Crimson Seedless</span>
-                            <span class="badge bg-primary">2.0m × 2.5m</span>
+                            <span class="sv-badge">2.0m × 2.5m</span>
                         </li>
-                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <li class="list-group-item d-flex justify-content-between align-items-center gap-2 px-0">
                             <span>Concord</span>
-                            <span class="badge bg-primary">2.4m × 3.0m</span>
+                            <span class="sv-badge">2.4m × 3.0m</span>
                         </li>
-                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <li class="list-group-item d-flex justify-content-between align-items-center gap-2 px-0">
                             <span>Other Varieties</span>
-                            <span class="badge bg-primary">1.8-2.4m × 2.0-3.0m</span>
+                            <span class="sv-badge">1.8-2.4m × 2.0-3.0m</span>
                         </li>
                     </ul>
                 </div>
             </div>
         </div>
     </div>
+</div>
+</section>
 </div>
 {% endblock %}
 

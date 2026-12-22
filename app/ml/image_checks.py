@@ -1,95 +1,82 @@
-"""Image preprocessing and simple colour checks run before a model prediction."""
+"""Image preprocessing and quick checks that run before the disease model.
+
+The disease model only knows 4 grape leaf classes, so it will always answer
+one of them. These checks stop obvious non-leaf photos (people, objects,
+screenshots) from getting a confident-looking but meaningless diagnosis.
+"""
+from functools import lru_cache
+
 import cv2
 import numpy as np
 
 
 def preprocess_image(image_path, target_size=(224, 224)):
+    """224x224 RGB, scaled to 0-1, batch of one (the format the model was trained on)."""
     from tensorflow.keras.preprocessing.image import load_img, img_to_array
     img = load_img(image_path, target_size=target_size)
-    x = img_to_array(img)
-    x = x.astype('float32') / 255.
-    x = np.expand_dims(x, axis=0)
-    return x
+    x = img_to_array(img).astype('float32') / 255.0
+    return np.expand_dims(x, axis=0)
+
+
+@lru_cache(maxsize=1)
+def _face_detector():
+    if not hasattr(cv2, 'CascadeClassifier'):  # OpenCV 5 moved it out of the main package
+        return None
+    path = cv2.data.haarcascades + 'haarcascade_frontalface_default.xml'
+    detector = cv2.CascadeClassifier(path)
+    return None if detector.empty() else detector
+
+
+def _fraction(mask):
+    return float(np.count_nonzero(mask)) / mask.size
+
+
+def leaf_colour_stats(img_bgr):
+    """Share of the picture that is leaf green, diseased-leaf brown/yellow, and skin."""
+    hsv = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2HSV)
+    ycrcb = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2YCrCb)
+    green = cv2.inRange(hsv, (28, 40, 35), (95, 255, 255))
+    lesion = cv2.inRange(hsv, (8, 70, 40), (27, 255, 230))
+    skin = cv2.inRange(ycrcb, (0, 138, 80), (255, 173, 125)) & cv2.inRange(hsv, (0, 25, 60), (25, 200, 255))
+    h, w = green.shape
+    centre = (slice(h // 4, 3 * h // 4), slice(w // 4, 3 * w // 4))
+    return {
+        'green': _fraction(green),
+        'lesion': _fraction(lesion),
+        'skin': _fraction(skin),
+        'centre_plant': _fraction(green[centre] | lesion[centre]),
+    }
+
 
 def is_grape_leaf_image(image_path):
-    """
-    Check if the image is a grape leaf and not a human, clothing, or fruit.
-    Returns: (is_leaf, message)
-    """
+    """Return (looks_like_a_leaf, message)."""
     img = cv2.imread(image_path)
     if img is None:
-        return False, "Could not read image file"
-    
-    # Convert to HSV for color analysis
-    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
-    
-    # Define color ranges for unsupported objects
-    # Human skin tones
-    lower_skin = np.array([0, 20, 70], dtype=np.uint8)
-    upper_skin = np.array([20, 255, 255], dtype=np.uint8)
-    skin_mask = cv2.inRange(hsv, lower_skin, upper_skin)
-    skin_percentage = np.sum(skin_mask > 0) / (skin_mask.shape[0] * skin_mask.shape[1])
-    
-    # Clothing colors (e.g., blue for jeans, red for shirts)
-    lower_blue = np.array([90, 50, 50], dtype=np.uint8)
-    upper_blue = np.array([130, 255, 255], dtype=np.uint8)
-    blue_mask = cv2.inRange(hsv, lower_blue, upper_blue)
-    blue_percentage = np.sum(blue_mask > 0) / (blue_mask.shape[0] * blue_mask.shape[1])
-    
-    lower_red1 = np.array([0, 70, 50], dtype=np.uint8)
-    upper_red1 = np.array([10, 255, 255], dtype=np.uint8)
-    lower_red2 = np.array([170, 70, 50], dtype=np.uint8)
-    upper_red2 = np.array([180, 255, 255], dtype=np.uint8)
-    red_mask1 = cv2.inRange(hsv, lower_red1, upper_red1)
-    red_mask2 = cv2.inRange(hsv, lower_red2, upper_red2)
-    red_mask = cv2.bitwise_or(red_mask1, red_mask2)
-    red_percentage = np.sum(red_mask > 0) / (red_mask.shape[0] * red_mask.shape[1])
-    
-    # Fruit-like structures (based on color and shape)
-    fruit_color_ranges = [
-        (np.array([0, 70, 50]), np.array([10, 255, 255])),  # Red
-        (np.array([170, 70, 50]), np.array([180, 255, 255])),  # Red (wrapped)
-        (np.array([10, 70, 50]), np.array([30, 255, 255])),  # Orange
-        (np.array([25, 50, 50]), np.array([35, 255, 255])),  # Yellow
-        (np.array([130, 30, 30]), np.array([160, 255, 255]))  # Purple
-    ]
-    combined_fruit_mask = np.zeros((img.shape[0], img.shape[1]), dtype=np.uint8)
-    for lower, upper in fruit_color_ranges:
-        color_mask = cv2.inRange(hsv, lower, upper)
-        combined_fruit_mask = cv2.bitwise_or(combined_fruit_mask, color_mask)
-    fruit_color_percentage = np.sum(combined_fruit_mask > 0) / (combined_fruit_mask.shape[0] * combined_fruit_mask.shape[1])
-    
-    # Grape leaf detection (based on green color)
-    lower_green = np.array([25, 30, 30], dtype=np.uint8)
-    upper_green = np.array([95, 255, 255], dtype=np.uint8)
-    green_mask = cv2.inRange(hsv, lower_green, upper_green)
-    green_percentage = np.sum(green_mask > 0) / (green_mask.shape[0] * green_mask.shape[1])
-    
-    # Check for unsupported objects
-    if skin_percentage > 0.15:  # Significant skin tone detected
-        return False, "Unsupported image: Human detected"
-    if blue_percentage > 0.25 or red_percentage > 0.25:  # Significant clothing colors detected
-        return False, "Unsupported image: Clothing detected"
-    if fruit_color_percentage > 0.4:  # Significant fruit-like colors detected
-        return False, "Unsupported image: Fruit detected"
-    
-    # Check for grape leaf
-    if green_percentage > 0.15:  # At least 15% green pixels
-        return True, "Grape leaf detected"
-    else:
-        return False, "Unsupported image: Not a grape leaf"
+        return False, "Could not read the image file. Please upload a JPG or PNG photo."
 
-def is_apple_image(img_path):
-    """
-    Check if the image is of an apple.
-    """
-    img = cv2.imread(img_path)
-    if img is None:
-        return False
-    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
-    lower_red = np.array([0, 50, 50])
-    upper_red = np.array([10, 255, 255])
-    mask = cv2.inRange(hsv, lower_red, upper_red)
-    if np.sum(mask) > 10000:  # Threshold for red pixels
-        return True
-    return False
+    # Work on a small copy: faster and makes thresholds independent of photo size
+    scale = 512.0 / max(img.shape[:2])
+    if scale < 1:
+        img = cv2.resize(img, None, fx=scale, fy=scale, interpolation=cv2.INTER_AREA)
+
+    detector = _face_detector()
+    if detector is not None:
+        grey = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+        min_side = max(40, min(grey.shape) // 6)
+        faces = detector.detectMultiScale(grey, scaleFactor=1.1, minNeighbors=6, minSize=(min_side, min_side))
+        for (x, y, w, h) in faces:
+            # Leaf veins can fool the face detector, so also require skin colour inside the box
+            if leaf_colour_stats(img[y:y + h, x:x + w])['skin'] > 0.30:
+                return False, "This looks like a photo of a person. Please upload a close-up of a single grape leaf."
+
+    s = leaf_colour_stats(img)
+    plant = s['green'] + s['lesion']
+    if s['skin'] > 0.25 and s['green'] < 0.20:
+        return False, "This does not look like a leaf. Please upload a close-up of a single grape leaf."
+    if s['green'] < 0.08 or plant < 0.20 or s['centre_plant'] < 0.25:
+        return False, "No grape leaf found. Place one leaf in the middle of the photo, in good light, and try again."
+    return True, "Grape leaf detected"
+
+
+# Below this confidence the result is shown as "not sure" instead of a diagnosis
+MIN_CONFIDENCE = 0.55

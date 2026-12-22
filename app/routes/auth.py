@@ -38,7 +38,10 @@ def signup():
             if weather_data:
                 save_weather_data(location, weather_data)
             
-            return redirect(url_for('main.demo1'))
+            next_url = request.args.get('next', '')
+            if next_url.startswith('/') and not next_url.startswith('//'):
+                return redirect(next_url)
+            return redirect(url_for('farm.dashboard'))
         else:
             flash('Error creating account. Please try again.', 'error')
     
@@ -63,7 +66,10 @@ def login():
             if weather_data:
                 save_weather_data(user['location'], weather_data)
             
-            return redirect(url_for('main.demo1'))
+            next_url = request.args.get('next', '')
+            if next_url.startswith('/') and not next_url.startswith('//'):
+                return redirect(next_url)
+            return redirect(url_for('farm.dashboard'))
         else:
             flash('Invalid email or password', 'error')
     
@@ -72,5 +78,6 @@ def login():
 @bp.route('/logout')
 def logout():
     session.pop('user_id', None)
-    flash('Logged out successfully!', 'success')
-    return redirect(url_for('main.main_without_login'))
+    session.pop('consultant_id', None)
+    flash('You have been logged out.', 'success')
+    return redirect(url_for('main.index'))

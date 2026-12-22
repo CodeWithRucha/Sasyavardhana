@@ -1,706 +1,308 @@
-// document.addEventListener('DOMContentLoaded', function() {
-//     // DOM Elements
-//     const uploadArea = document.getElementById('upload-area');
-//     const fileInput = document.getElementById('file-input');
-//     const previewContainer = document.getElementById('preview-container');
-//     const previewImage = document.getElementById('preview-image');
-//     const changeImageBtn = document.getElementById('change-image');
-//     const analyzeImageBtn = document.getElementById('analyze-image');
-//     const resultsSection = document.getElementById('results-section');
-//     const loader = document.getElementById('loader');
-//     const resultsContainer = document.getElementById('results-container');
-//     const newAnalysisBtn = document.getElementById('new-analysis');
-    
-//     // Prediction Results Elements
-//     const resultIcon = document.getElementById('result-icon');
-//     const predictionText = document.getElementById('prediction-text');
-//     const confidenceFill = document.getElementById('confidence-fill');
-//     const confidenceText = document.getElementById('confidence-text');
-//     const resultMessage = document.getElementById('result-message');
-//     const symptomsList = document.getElementById('symptoms-list');
-//     const pesticidesList = document.getElementById('pesticides-list');
-//     const preventionList = document.getElementById('prevention-list');
-//     const diseaseInfo = document.getElementById('disease-info');
-//     const errorInfo = document.getElementById('error-info');
-//     const errorMessage = document.getElementById('error-message');
-
-//     // Event Listeners
-//     uploadArea.addEventListener('click', () => fileInput.click());
-    
-//     // Handle drag and drop
-//     uploadArea.addEventListener('dragover', (e) => {
-//         e.preventDefault();
-//         uploadArea.classList.add('dragover');
-//     });
-    
-//     uploadArea.addEventListener('dragleave', () => {
-//         uploadArea.classList.remove('dragover');
-//     });
-    
-//     uploadArea.addEventListener('drop', (e) => {
-//         e.preventDefault();
-//         uploadArea.classList.remove('dragover');
-        
-//         if (e.dataTransfer.files.length) {
-//             handleFileSelection(e.dataTransfer.files[0]);
-//         }
-//     });
-    
-//     fileInput.addEventListener('change', (e) => {
-//         if (e.target.files.length) {
-//             handleFileSelection(e.target.files[0]);
-//         }
-//     });
-    
-//     changeImageBtn.addEventListener('click', () => {
-//         resetUI();
-//     });
-    
-//     analyzeImageBtn.addEventListener('click', () => {
-//         if (fileInput.files.length) {
-//             analyzeImage(fileInput.files[0]);
-//         }
-//     });
-    
-//     newAnalysisBtn.addEventListener('click', () => {
-//         resetUI();
-//         resultsSection.hidden = true;
-//     });
-    
-//     // Functions
-//     function handleFileSelection(file) {
-//         // Check if file is an image
-//         if (!file.type.match('image/jpeg') && !file.type.match('image/png') && !file.type.match('image/jpg')) {
-//             showError('Please select a valid image file (JPG, JPEG, or PNG)');
-//             return;
-//         }
-        
-//         const reader = new FileReader();
-        
-//         reader.onload = (e) => {
-//             previewImage.src = e.target.result;
-//             uploadArea.hidden = true;
-//             previewContainer.hidden = false;
-//         };
-        
-//         reader.readAsDataURL(file);
-//     }
-    
-//     function analyzeImage(file) {
-//         // Show loading state
-//         resultsSection.hidden = false;
-//         loader.hidden = false;
-//         resultsContainer.hidden = true;
-        
-//         // Create form data
-//         const formData = new FormData();
-//         formData.append('file', file);
-        
-//         // Send request to server
-//         fetch('/predict', {
-//             method: 'POST',
-//             body: formData
-//         })
-//         .then(response => response.json())
-//         .then(data => {
-//             displayResults(data);
-//         })
-//         .catch(error => {
-//             showError('An error occurred while analyzing the image. Please try again.');
-//             console.error('Error:', error);
-//         })
-//         .finally(() => {
-//             loader.hidden = true;
-//             resultsContainer.hidden = false;
-//         });
-//     }
-    
-//     function displayResults(data) {
-//         // Reset previous results
-//         resetResultsDisplay();
-        
-//         // Check if there was an error
-//         if (data.error) {
-//             showError(data.error);
-//             return;
-//         }
-        
-//         // Check if image is a grape leaf
-//         if (!data.is_leaf) {
-//             showError(data.message || 'The uploaded image does not appear to be a grape leaf.');
-//             return;
-//         }
-        
-//         // Handle unrecognized prediction
-//         if (data.prediction === 'Unrecognized') {
-//             predictionText.textContent = 'Unrecognized';
-//             resultIcon.className = 'result-icon fas fa-question-circle status-unknown';
-//             confidenceFill.style.width = `${data.confidence * 100}%`;
-//             confidenceText.textContent = `${(data.confidence * 100).toFixed(1)}%`;
-//             resultMessage.textContent = data.message;
-//             diseaseInfo.hidden = true;
-//             return;
-//         }
-        
-//         // Display prediction results
-//         predictionText.textContent = data.prediction;
-//         confidenceFill.style.width = `${data.confidence * 100}%`;
-//         confidenceText.textContent = `${(data.confidence * 100).toFixed(1)}%`;
-//         resultMessage.textContent = data.message;
-        
-//         // Set icon and color based on prediction
-//         if (data.prediction === 'Healthy') {
-//             resultIcon.className = 'result-icon fas fa-check-circle status-healthy';
-//         } else {
-//             resultIcon.className = 'result-icon fas fa-virus status-disease';
-//         }
-        
-//         // Display disease information
-//         if (data.disease_info) {
-//             diseaseInfo.hidden = false;
-            
-//             // Symptoms
-//             renderList(symptomsList, data.disease_info.symptoms);
-            
-//             // Pesticides
-//             renderList(pesticidesList, data.disease_info.pesticides);
-            
-//             // Prevention
-//             renderList(preventionList, data.disease_info.prevention);
-//         } else {
-//             diseaseInfo.hidden = true;
-//         }
-//     }
-    
-//     function renderList(listElement, items) {
-//         listElement.innerHTML = '';
-        
-//         if (items && items.length > 0) {
-//             items.forEach(item => {
-//                 const li = document.createElement('li');
-//                 li.textContent = item;
-//                 listElement.appendChild(li);
-//             });
-//         } else {
-//             const li = document.createElement('li');
-//             li.textContent = 'No information available';
-//             listElement.appendChild(li);
-//         }
-//     }
-    
-//     function showError(message) {
-//         errorInfo.hidden = false;
-//         errorMessage.textContent = message;
-//         diseaseInfo.hidden = true;
-//         predictionText.textContent = 'Error';
-//         resultIcon.className = 'result-icon fas fa-exclamation-circle status-disease';
-//         confidenceFill.style.width = '0%';
-//         confidenceText.textContent = '0%';
-//         resultMessage.textContent = '';
-//     }
-    
-//     function resetResultsDisplay() {
-//         errorInfo.hidden = true;
-//         diseaseInfo.hidden = false;
-//         symptomsList.innerHTML = '';
-//         pesticidesList.innerHTML = '';
-//         preventionList.innerHTML = '';
-//     }
-    
-//     function resetUI() {
-//         uploadArea.hidden = false;
-//         previewContainer.hidden = true;
-//         previewImage.src = '';
-//         fileInput.value = '';
-//     }
-// });
-
-
-
-// document.addEventListener('DOMContentLoaded', () => {
-//     const fileInput = document.getElementById('fileInput');
-//     const captureButton = document.getElementById('captureButton');
-//     const predictButton = document.getElementById('predictButton');
-//     const cameraFeed = document.getElementById('cameraFeed');
-//     const canvas = document.getElementById('canvas');
-//     const resultMessage = document.getElementById('resultMessage');
-//     const diseaseInfo = document.getElementById('diseaseInfo');
-//     const pesticideImages = document.getElementById('pesticideImages');
-
-//     let stream;
-
-//     // Access camera
-//     captureButton.addEventListener('click', async () => {
-//         try {
-//             stream = await navigator.mediaDevices.getUserMedia({ video: true });
-//             cameraFeed.srcObject = stream;
-//             predictButton.disabled = false;
-//         } catch (err) {
-//             alert('Error accessing camera: ' + err.message);
-//         }
-//     });
-
-//     // Capture image from camera
-//     predictButton.addEventListener('click', () => {
-//         canvas.width = cameraFeed.videoWidth;
-//         canvas.height = cameraFeed.videoHeight;
-//         canvas.getContext('2d').drawImage(cameraFeed, 0, 0, canvas.width, canvas.height);
-//         const imageData = canvas.toDataURL('image/jpeg');
-        
-//         // Send the captured image to the server
-//         fetch('/capture', {
-//             method: 'POST',
-//             headers: {
-//                 'Content-Type': 'application/json',
-//             },
-//             body: JSON.stringify({ image: imageData }),
-//         })
-//         .then(response => response.json())
-//         .then(data => {
-//             if (data.error) {
-//                 resultMessage.textContent = data.error;
-//                 diseaseInfo.innerHTML = '';
-//                 pesticideImages.innerHTML = '';
-//             } else {
-//                 resultMessage.textContent = data.message;
-//                 if (data.is_leaf) {
-//                     // Display disease information
-//                     diseaseInfo.innerHTML = `
-//                         <h3>Symptoms:</h3>
-//                         <ul>${data.disease_info.symptoms.map(s => `<li>${s}</li>`).join('')}</ul>
-//                         <h3>Pesticides:</h3>
-//                         <ul>${data.disease_info.pesticides.map(p => `<li>${p}</li>`).join('')}</ul>
-//                         <h3>Prevention:</h3>
-//                         <ul>${data.disease_info.prevention.map(p => `<li>${p}</li>`).join('')}</ul>
-//                     `;
-
-//                     // Display pesticide images
-//                     pesticideImages.innerHTML = data.disease_info.pesticides.map(p => `
-//                         <img src="C:\Users\KUNAL\OneDrive\Desktop\Final_Project\uploads\Mancozeb.jpg${p}" alt="${p}" class="pesticide-image">
-//                     `).join('');
-//                 } else {
-//                     diseaseInfo.innerHTML = '';
-//                     pesticideImages.innerHTML = '';
-//                 }
-//             }
-//         })
-//         .catch(err => {
-//             resultMessage.textContent = 'Error predicting image: ' + err.message;
-//             diseaseInfo.innerHTML = '';
-//             pesticideImages.innerHTML = '';
-//         });
-//     });
-
-//     // Upload image
-//     fileInput.addEventListener('change', (e) => {
-//         const file = e.target.files[0];
-//         if (file) {
-//             const formData = new FormData();
-//             formData.append('file', file);
-
-//             fetch('/predict', {
-//                 method: 'POST',
-//                 body: formData,
-//             })
-//             .then(response => response.json())
-//             .then(data => {
-//                 if (data.error) {
-//                     resultMessage.textContent = data.error;
-//                     diseaseInfo.innerHTML = '';
-//                     pesticideImages.innerHTML = '';
-//                 } else {
-//                     resultMessage.textContent = data.message;
-//                     if (data.is_leaf) {
-//                         diseaseInfo.innerHTML = `
-//                             <h3>Symptoms:</h3>
-//                             <ul>${data.disease_info.symptoms.map(s => `<li>${s}</li>`).join('')}</ul>
-//                             <h3>Pesticides:</h3>
-//                             <ul>${data.disease_info.pesticides.map(p => `<li>${p}</li>`).join('')}</ul>
-//                             <h3>Prevention:</h3>
-//                             <ul>${data.disease_info.prevention.map(p => `<li>${p}</li>`).join('')}</ul>
-//                         `;
-
-//                         // Display pesticide images
-//                         pesticideImages.innerHTML = data.disease_info.pesticides.map(p => `
-//                             <img src="https://via.placeholder.com/100?text=${p}" alt="${p}" class="pesticide-image">
-//                         `).join('');
-//                     } else {
-//                         diseaseInfo.innerHTML = '';
-//                         pesticideImages.innerHTML = '';
-//                     }
-//                 }
-//             })
-//             .catch(err => {
-//                 resultMessage.textContent = 'Error predicting image: ' + err.message;
-//                 diseaseInfo.innerHTML = '';
-//                 pesticideImages.innerHTML = '';
-//             });
-//         }
-//     });
-// });
-
-
-
-// document.addEventListener('DOMContentLoaded', () => {
-//     const fileInput = document.getElementById('fileInput');
-//     const captureButton = document.getElementById('captureButton');
-//     const predictButton = document.getElementById('predictButton');
-//     const cameraFeed = document.getElementById('cameraFeed');
-//     const canvas = document.getElementById('canvas');
-//     const resultMessage = document.getElementById('resultMessage');
-//     const diseaseInfo = document.getElementById('diseaseInfo');
-//     const pesticideImages = document.getElementById('pesticideImages');
-
-//     // Mapping of pesticide names to image filenames
-//     const pesticideImageMap = {
-//         'Mancozeb': 'Mancozeb.jpg',
-//         'Myclobutanil': 'myclobutanil.jpg',
-//         'Captan': 'captain.jpg',
-//         'Copper Oxychloride': 'kocide3000.jpg'
-//     };
-
-//     let stream;
-
-//     // Access camera
-//     captureButton.addEventListener('click', async () => {
-//         try {
-//             stream = await navigator.mediaDevices.getUserMedia({ video: true });
-//             cameraFeed.srcObject = stream;
-//             predictButton.disabled = false;
-//         } catch (err) {
-//             alert('Error accessing camera: ' + err.message);
-//         }
-//     });
-
-//     // Capture image from camera
-//     predictButton.addEventListener('click', () => {
-//         canvas.width = cameraFeed.videoWidth;
-//         canvas.height = cameraFeed.videoHeight;
-//         canvas.getContext('2d').drawImage(cameraFeed, 0, 0, canvas.width, canvas.height);
-//         const imageData = canvas.toDataURL('image/jpeg');
-        
-//         // Send the captured image to the server
-//         fetch('/capture', {
-//             method: 'POST',
-//             headers: {
-//                 'Content-Type': 'application/json',
-//             },
-//             body: JSON.stringify({ image: imageData }),
-//         })
-//         .then(response => response.json())
-//         .then(data => {
-//             if (data.error) {
-//                 resultMessage.textContent = data.error;
-//                 diseaseInfo.innerHTML = '';
-//                 pesticideImages.innerHTML = '';
-//             } else {
-//                 resultMessage.textContent = data.message;
-//                 if (data.is_leaf) {
-//                     // Display disease information
-//                     diseaseInfo.innerHTML = `
-//                         <h3>Symptoms:</h3>
-//                         <ul>${data.disease_info.symptoms.map(s => `<li>${s}</li>`).join('')}</ul>
-//                         <h3>Pesticides:</h3>
-//                         <ul>${data.disease_info.pesticides.map(p => `<li>${p}</li>`).join('')}</ul>
-//                         <h3>Prevention:</h3>
-//                         <ul>${data.disease_info.prevention.map(p => `<li>${p}</li>`).join('')}</ul>
-//                     `;
-
-//                     // Display pesticide images for Black Rot
-//                     if (data.prediction === 'Black Rot') {
-//                         pesticideImages.innerHTML = data.disease_info.pesticides.map(p => `
-//                             <div class="pesticide-container">
-//                                 <img src="/static/images/pesticides/${pesticideImageMap[p]}" alt="${p}" class="pesticide-image">
-//                                 <p>${p}</p>
-//                             </div>
-//                         `).join('');
-//                     } else {
-//                         pesticideImages.innerHTML = '';
-//                     }
-//                 } else {
-//                     diseaseInfo.innerHTML = '';
-//                     pesticideImages.innerHTML = '';
-//                 }
-//             }
-//         })
-//         .catch(err => {
-//             resultMessage.textContent = 'Error predicting image: ' + err.message;
-//             diseaseInfo.innerHTML = '';
-//             pesticideImages.innerHTML = '';
-//         });
-//     });
-
-//     // Upload image
-//     fileInput.addEventListener('change', (e) => {
-//         const file = e.target.files[0];
-//         if (file) {
-//             const formData = new FormData();
-//             formData.append('file', file);
-
-//             fetch('/predict', {
-//                 method: 'POST',
-//                 body: formData,
-//             })
-//             .then(response => response.json())
-//             .then(data => {
-//                 if (data.error) {
-//                     resultMessage.textContent = data.error;
-//                     diseaseInfo.innerHTML = '';
-//                     pesticideImages.innerHTML = '';
-//                 } else {
-//                     resultMessage.textContent = data.message;
-//                     if (data.is_leaf) {
-//                         diseaseInfo.innerHTML = `
-//                             <h3>Symptoms:</h3>
-//                             <ul>${data.disease_info.symptoms.map(s => `<li>${s}</li>`).join('')}</ul>
-//                             <h3>Pesticides:</h3>
-//                             <ul>${data.disease_info.pesticides.map(p => `<li>${p}</li>`).join('')}</ul>
-//                             <h3>Prevention:</h3>
-//                             <ul>${data.disease_info.prevention.map(p => `<li>${p}</li>`).join('')}</ul>
-//                         `;
-
-//                         // Display pesticide images for Black Rot
-//                         if (data.prediction === 'Black Rot') {
-//                             pesticideImages.innerHTML = data.disease_info.pesticides.map(p => `
-//                                 <div class="pesticide-container">
-//                                     <img src="/static/images/pesticides/${pesticideImageMap[p]}" alt="${p}" class="pesticide-image">
-//                                     <p>${p}</p>
-//                                 </div>
-//                             `).join('');
-//                         } else {
-//                             pesticideImages.innerHTML = '';
-//                         }
-//                     } else {
-//                         diseaseInfo.innerHTML = '';
-//                         pesticideImages.innerHTML = '';
-//                     }
-//                 }
-//             })
-//             .catch(err => {
-//                 resultMessage.textContent = 'Error predicting image: ' + err.message;
-//                 diseaseInfo.innerHTML = '';
-//                 pesticideImages.innerHTML = '';
-//             });
-//         }
-//     });
-// });
-
-
+/* Grape leaf disease detection page (templates/disease/grape.html).
+   Posts a photo to /predict (multipart, field "file") or a camera frame to
+   /capture (JSON {image: dataURL}) and renders the JSON response. */
 document.addEventListener('DOMContentLoaded', () => {
-    const fileInput = document.getElementById('fileInput');
-    const captureButton = document.getElementById('captureButton');
-    const predictButton = document.getElementById('predictButton');
-    const cameraFeed = document.getElementById('cameraFeed');
-    const canvas = document.getElementById('canvas');
-    const resultMessage = document.getElementById('resultMessage');
-    const diseaseInfo = document.getElementById('diseaseInfo');
+    const cfg = Object.assign({
+        predictUrl: '/predict',
+        captureUrl: '/capture',
+        productsUrl: '/products',
+        shopUrl: '/shop',
+        pesticideImgBase: '/static/images/pesticides/'
+    }, window.SV_GRAPE || {});
 
-    // Define the diseases and their recommended products
-    const diseaseProducts = {
-        'Black Rot': [
-            {
-                name: 'BlackGuard Fungicide',
-                image: 'captain.jpg',
-                price: '246.99 INR',
-                description: 'Effective against black rot in grape vines',
-                url: '/product/blackguard-fungicide'
-            },
-            {
-                name: 'Grape Shield Pro',
-                image: 'Mancozeb.jpg',
-                price: '832.50 INR',
-                description: 'Advanced formula for black rot control',
-                url: '/product/grape-shield-pro'
-            }
-        ],
-        'Powdery Mildew': [
-            {
-                name: 'Mildew Combat Formula',
-                image: 'fungicide3.jpg',
-                price: '119.99 INR',
-                description: 'Specialized treatment for powdery mildew',
-                url: '/product/mildew-combat'
-            },
-            {
-                name: 'PowerClean Spray',
-                image: 'fungicide4.jpg',
-                price: '279.99 INR',
-                description: 'Fast-acting mildew control solution',
-                url: '/product/powerclean-spray'
-            }
-        ],
-        'Leaf Blight': [
-            {
-                name: 'Blight Fighter',
-                image: 'myclobutanil.jpg',
-                price: '22.50 INR',
-                description: 'Protect your vines against leaf blight',
-                url: '/product/blight-fighter'
-            }
-        ],
-        'ESCA': [
-            {
-                name: 'ESCA Treatment Solution',
-                image: 'Ranman400SC.jpg',
-                price: '929.99 INR',
-                description: 'Specialized formula for ESCA disease control',
-                url: '/product/esca-treatment'
-            }
-        ],
-        'Healthy': [
-            {
-                name: 'Preventative Care Kit',
-                image: 'preventative.jpg',
-                price: '18.99 INR',
-                description: 'Keep your healthy vines in top condition',
-                url: '/product/preventative-care'
-            }
-        ]
+    const $ = (id) => document.getElementById(id);
+    const fileInput = $('fileInput');
+    const dropzone = $('dropzone');
+    const dropzonePrompt = $('dropzonePrompt');
+    const previewImage = $('previewImage');
+    const analyzeButton = $('analyzeButton');
+    const clearButton = $('clearButton');
+    const captureButton = $('captureButton');
+    const predictButton = $('predictButton');
+    const cameraFeed = $('cameraFeed');
+    const cameraPlaceholder = $('cameraPlaceholder');
+    const canvas = $('canvas');
+    const resultMessage = $('resultMessage');
+    const diseaseInfo = $('diseaseInfo');
+
+    const resultEmpty = $('resultEmpty');
+    const resultLoading = $('resultLoading');
+    const resultError = $('resultError');
+    const resultCard = $('resultCard');
+
+    // Short descriptions for the four classes the model predicts (app/ml/disease_info.py).
+    const descriptions = {
+        'Black Rot': 'A fungal disease that causes brown circular leaf spots and shrivelled, mummified berries.',
+        'Leaf Blight': 'A leaf disease that causes irregular brown spots with yellow margins and early leaf drop.',
+        'ESCA': 'A trunk disease that causes striped leaves, wood discolouration and sudden wilting of shoots.',
+        'Healthy': 'No disease detected. The leaf looks healthy.'
     };
 
-    let stream;
+    // Pesticide name -> image file in static/images/pesticides/
+    const pesticideImages = {
+        'Mancozeb': 'Mancozeb.jpg',
+        'Myclobutanil': 'myclobutanil.jpg',
+        'Captan': 'captain.jpg',
+        'Copper Oxychloride': 'Copper Oxychloride.webp',
+        'Streptomycin Sulfate': 'Streptomycin Sulfate.jpg',
+        'Ranman 400SC': 'Ranman400SC.jpg',
+        'Fluazinam': 'Fluazinam.webp',
+        'Carbendazim': 'Carbendazim.avif',
+        'Manzate': 'Manzate.webp'
+    };
 
-    // Access camera
+    let selectedFile = null;
+    let stream = null;
+    let busy = false;
+
+    const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+
+    /* ---------- view states ---------- */
+    function show(el) { el.classList.remove('d-none'); }
+    function hide(el) { el.classList.add('d-none'); }
+
+    function showOnly(state) {
+        [resultEmpty, resultLoading, resultError, resultCard].forEach(hide);
+        show(state);
+    }
+
+    function setBusy(on) {
+        busy = on;
+        analyzeButton.disabled = on || !selectedFile;
+        predictButton.disabled = on || !stream;
+        captureButton.disabled = on;
+        if (on) {
+            showOnly(resultLoading);
+            hideEcommerceInfo();
+        }
+    }
+
+    function showError(title, message, kind) {
+        resultError.innerHTML = `
+            <div class="alert alert-${kind || 'danger'} d-flex gap-3 align-items-start mb-0" role="alert">
+                <i class="fas ${kind === 'warning' ? 'fa-triangle-exclamation' : 'fa-circle-exclamation'} mt-1"></i>
+                <div>
+                    <div class="fw-semibold mb-1">${escapeHtml(title)}</div>
+                    <div class="small">${escapeHtml(message || '')}</div>
+                </div>
+            </div>`;
+        resultMessage.textContent = message || title;
+        diseaseInfo.innerHTML = '';
+        showOnly(resultError);
+        hideEcommerceInfo();
+    }
+
+    function listHtml(items, icon) {
+        if (!items || !items.length) return '<p class="text-muted small mb-0">No information available.</p>';
+        return `<ul class="list-unstyled mb-0">${items.map((i) => `
+            <li class="d-flex gap-2 mb-1"><i class="fas ${icon} mt-1"></i><span>${escapeHtml(i)}</span></li>`).join('')}</ul>`;
+    }
+
+    function renderResult(data) {
+        if (data.error) {
+            showError('Something went wrong', data.error);
+            return;
+        }
+        if (!data.is_leaf) {
+            showError('This does not look like a grape leaf',
+                (data.message ? data.message + ' ' : '') + 'Please try a clear photo of a single grape leaf.', 'warning');
+            return;
+        }
+
+        const name = data.prediction;
+        const healthy = name === 'Healthy';
+        const pct = Math.max(0, Math.min(100, (Number(data.confidence) || 0) * 100));
+
+        $('resultName').textContent = name;
+        const icon = $('resultIcon');
+        icon.className = 'sv-feature-icon mb-0' + (healthy ? '' : ' is-amber');
+        icon.innerHTML = `<i class="fas ${healthy ? 'fa-circle-check' : 'fa-virus'}"></i>`;
+
+        $('resultConfidenceText').textContent = pct.toFixed(1) + '%';
+        const bar = $('resultConfidenceBar');
+        bar.setAttribute('aria-valuenow', pct.toFixed(0));
+        const fill = bar.querySelector('.progress-bar');
+        fill.style.width = pct + '%';
+        fill.className = 'progress-bar ' + (pct >= 75 ? 'bg-success' : pct >= 50 ? 'bg-warning' : 'bg-danger');
+
+        $('resultDescription').textContent = descriptions[name] || '';
+        $('resultSummary').textContent = data.message || '';
+        resultMessage.textContent = data.message || '';
+
+        const info = data.disease_info || {};
+        diseaseInfo.innerHTML = `
+            <div class="row g-3">
+                <div class="col-12 col-md-6">
+                    <div class="info-block h-100">
+                        <h4 class="h6"><i class="fas fa-stethoscope me-2"></i>${healthy ? 'Signs' : 'Symptoms'}</h4>
+                        ${listHtml(info.symptoms, 'fa-circle-dot')}
+                    </div>
+                </div>
+                <div class="col-12 col-md-6">
+                    <div class="info-block h-100">
+                        <h4 class="h6"><i class="fas fa-shield-halved me-2"></i>Prevention</h4>
+                        ${listHtml(info.prevention, 'fa-check')}
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="info-block">
+                        <h4 class="h6"><i class="fas fa-spray-can me-2"></i>${healthy ? 'Preventive sprays' : 'Recommended treatment'}</h4>
+                        ${info.pesticides && info.pesticides.length
+                            ? `<div class="d-flex flex-wrap gap-2">${info.pesticides.map((p) => `<span class="sv-badge">${escapeHtml(p)}</span>`).join('')}</div>`
+                            : '<p class="text-muted small mb-0">No information available.</p>'}
+                    </div>
+                </div>
+            </div>`;
+
+        showOnly(resultCard);
+        displayEcommerceInfo(name, info.pesticides || []);
+    }
+
+    /* ---------- requests ---------- */
+    function send(url, options) {
+        setBusy(true);
+        fetch(url, options)
+            .then((r) => {
+                if (!r.ok) throw new Error('Server returned ' + r.status);
+                return r.json();
+            })
+            .then(renderResult)
+            .catch((err) => showError('Could not analyse the image', 'Error predicting image: ' + err.message + '. Please try again.'))
+            .finally(() => setBusy(false));
+    }
+
+    /* ---------- upload / drag and drop ---------- */
+    function selectFile(file) {
+        if (!file) return;
+        if (!/^image\/(png|jpe?g)$/i.test(file.type)) {
+            showError('Unsupported file', 'Please choose a JPG or PNG image.', 'warning');
+            return;
+        }
+        selectedFile = file;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            previewImage.src = e.target.result;
+            show(previewImage);
+            hide(dropzonePrompt);
+            show(clearButton);
+        };
+        reader.readAsDataURL(file);
+        analyzeButton.disabled = busy;
+    }
+
+    function clearFile() {
+        selectedFile = null;
+        fileInput.value = '';
+        previewImage.removeAttribute('src');
+        hide(previewImage);
+        show(dropzonePrompt);
+        hide(clearButton);
+        analyzeButton.disabled = true;
+    }
+
+    fileInput.addEventListener('change', (e) => selectFile(e.target.files[0]));
+
+    ['dragenter', 'dragover'].forEach((ev) => dropzone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dropzone.classList.add('is-dragover');
+    }));
+    ['dragleave', 'drop'].forEach((ev) => dropzone.addEventListener(ev, (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('is-dragover');
+    }));
+    dropzone.addEventListener('drop', (e) => {
+        const file = e.dataTransfer && e.dataTransfer.files[0];
+        selectFile(file);
+    });
+
+    clearButton.addEventListener('click', clearFile);
+
+    analyzeButton.addEventListener('click', () => {
+        if (!selectedFile || busy) return;
+        const formData = new FormData();
+        // Server checks the file extension, so make sure dropped files have a name.
+        formData.append('file', selectedFile, selectedFile.name || 'leaf.jpg');
+        send(cfg.predictUrl, { method: 'POST', body: formData });
+    });
+
+    /* ---------- camera ---------- */
+    function stopCamera() {
+        if (stream) stream.getTracks().forEach((t) => t.stop());
+        stream = null;
+        cameraFeed.srcObject = null;
+        show(cameraPlaceholder);
+        predictButton.disabled = true;
+        captureButton.innerHTML = '<i class="fas fa-camera me-1"></i> Open camera';
+    }
+
     captureButton.addEventListener('click', async () => {
+        if (stream) { stopCamera(); return; }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            showError('Camera not available', 'Your browser does not support camera access. Please upload a photo instead.', 'warning');
+            return;
+        }
         try {
-            stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
             cameraFeed.srcObject = stream;
-            predictButton.disabled = false;
+            hide(cameraPlaceholder);
+            predictButton.disabled = busy;
+            captureButton.innerHTML = '<i class="fas fa-video-slash me-1"></i> Close camera';
         } catch (err) {
-            alert('Error accessing camera: ' + err.message);
+            stream = null;
+            showError('Could not open the camera', 'Error accessing camera: ' + err.message, 'warning');
         }
     });
 
-    // Capture image from camera
     predictButton.addEventListener('click', () => {
+        if (!stream || busy || !cameraFeed.videoWidth) return;
         canvas.width = cameraFeed.videoWidth;
         canvas.height = cameraFeed.videoHeight;
         canvas.getContext('2d').drawImage(cameraFeed, 0, 0, canvas.width, canvas.height);
         const imageData = canvas.toDataURL('image/jpeg');
-        
-        // Send the captured image to the server
-        fetch('/capture', {
+        send(cfg.captureUrl, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ image: imageData }),
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.error) {
-                resultMessage.textContent = data.error;
-                diseaseInfo.innerHTML = '';
-                hideEcommerceInfo();
-            } else {
-                resultMessage.textContent = data.message;
-                if (data.is_leaf) {
-                    // Display disease information
-                    diseaseInfo.innerHTML = `
-                        <h3>Symptoms:</h3>
-                        <ul>${data.disease_info.symptoms.map(s => `<li>${s}</li>`).join('')}</ul>
-                        <h3>Pesticides:</h3>
-                        <ul>${data.disease_info.pesticides.map(p => `<li>${p}</li>`).join('')}</ul>
-                        <h3>Prevention:</h3>
-                        <ul>${data.disease_info.prevention.map(p => `<li>${p}</li>`).join('')}</ul>
-                    `;
-
-                    // Display e-commerce recommendations
-                    displayEcommerceInfo(data.prediction);
-                } else {
-                    diseaseInfo.innerHTML = '';
-                    hideEcommerceInfo();
-                }
-            }
-        })
-        .catch(err => {
-            resultMessage.textContent = 'Error predicting image: ' + err.message;
-            diseaseInfo.innerHTML = '';
-            hideEcommerceInfo();
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ image: imageData })
         });
     });
 
-    // Upload image
-    fileInput.addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (file) {
-            const formData = new FormData();
-            formData.append('file', file);
+    // Turn the camera off when switching back to the upload tab.
+    const uploadTab = $('upload-tab');
+    if (uploadTab) uploadTab.addEventListener('shown.bs.tab', stopCamera);
+    window.addEventListener('pagehide', stopCamera);
 
-            fetch('/predict', {
-                method: 'POST',
-                body: formData,
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.error) {
-                    resultMessage.textContent = data.error;
-                    diseaseInfo.innerHTML = '';
-                    hideEcommerceInfo();
-                } else {
-                    resultMessage.textContent = data.message;
-                    if (data.is_leaf) {
-                        diseaseInfo.innerHTML = `
-                            <h3>Symptoms:</h3>
-                            <ul>${data.disease_info.symptoms.map(s => `<li>${s}</li>`).join('')}</ul>
-                            <h3>Pesticides:</h3>
-                            <ul>${data.disease_info.pesticides.map(p => `<li>${p}</li>`).join('')}</ul>
-                            <h3>Prevention:</h3>
-                            <ul>${data.disease_info.prevention.map(p => `<li>${p}</li>`).join('')}</ul>
-                        `;
-
-                        // Display e-commerce recommendations
-                        displayEcommerceInfo(data.prediction);
-                    } else {
-                        diseaseInfo.innerHTML = '';
-                        hideEcommerceInfo();
-                    }
-                }
-            })
-            .catch(err => {
-                resultMessage.textContent = 'Error predicting image: ' + err.message;
-                diseaseInfo.innerHTML = '';
-                hideEcommerceInfo();
-            });
-        }
-    });
-
-    // Function to display e-commerce recommendations
-    function displayEcommerceInfo(disease) {
-        const ecommerceInfo = document.getElementById('ecommerceInfo');
+    /* ---------- recommended products ---------- */
+    function displayEcommerceInfo(disease, pesticides) {
+        const ecommerceInfo = $('ecommerceInfo');
         const pesticideOptions = ecommerceInfo.querySelector('.pesticide-options');
-        const shopNowButton = document.getElementById('shopNowButton');
-        
-        // Show the e-commerce section
+        const shopNowButton = $('shopNowButton');
+
+        if (!pesticides.length) { hideEcommerceInfo(); return; }
+
+        pesticideOptions.innerHTML = pesticides.map((p) => {
+            const img = pesticideImages[p];
+            const href = cfg.productsUrl + '?search=' + encodeURIComponent(p);
+            return `
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="pesticide-card sv-card sv-card-hover h-100 p-3 d-flex flex-column">
+                        <div class="pesticide-thumb mb-2">
+                            ${img
+                                ? `<img src="${cfg.pesticideImgBase}${encodeURIComponent(img)}" alt="${escapeHtml(p)}" loading="lazy">`
+                                : '<i class="fas fa-spray-can"></i>'}
+                        </div>
+                        <h4 class="h6 mb-2">${escapeHtml(p)}</h4>
+                        <a href="${href}" class="btn btn-sm btn-outline-primary mt-auto view-product">Find in shop</a>
+                    </div>
+                </div>`;
+        }).join('');
+
+        shopNowButton.href = cfg.shopUrl + '?disease=' + encodeURIComponent(disease);
         ecommerceInfo.style.display = 'block';
-        
-        // Get products for this disease
-        const products = diseaseProducts[disease] || diseaseProducts['Healthy'];
-        
-        // Build the product cards
-        let productsHTML = '';
-        products.forEach(product => {
-            productsHTML += `
-                <div class="pesticide-card">
-                    <img src="/static/images/pesticides/${product.image}" alt="${product.name}">
-                    <h4>${product.name}</h4>
-                    <div class="price">${product.price}</div>
-                    <p>${product.description}</p>
-                    <a href="/shop" class="view-product" target="_blank">View Details</a>
-                </div>
-            `;
-        });
-        
-        // Insert the product cards
-        pesticideOptions.innerHTML = productsHTML;
-        
-        // Update the main shop button
-        shopNowButton.href = `/shop?disease=${disease}`;
     }
 
-    // Function to hide e-commerce info
     function hideEcommerceInfo() {
-        const ecommerceInfo = document.getElementById('ecommerceInfo');
-        ecommerceInfo.style.display = 'none';
+        $('ecommerceInfo').style.display = 'none';
     }
 });

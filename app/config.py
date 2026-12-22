@@ -27,15 +27,10 @@ class Config:
     # External APIs
     OPENWEATHER_API_KEY = os.getenv("OPENWEATHER_API_KEY")
     GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-    GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-1.5-flash")
-    LANGFLOW_BASE_URL = os.getenv("LANGFLOW_BASE_URL", "https://api.langflow.astra.datastax.com")
-    LANGFLOW_ID = os.getenv("LANGFLOW_ID")
-    LANGFLOW_FLOW_ID = os.getenv("LANGFLOW_FLOW_ID")
-    LANGFLOW_TOKEN = os.getenv("LANGFLOW_TOKEN")
+    GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
 
     # Files and folders
     MODEL_DIR = BASE_DIR / "ml_models"
     UPLOAD_FOLDER = BASE_DIR / "instance" / "uploads"                 # grape leaf photos (not public)
-    APPLE_UPLOAD_FOLDER = BASE_DIR / "app" / "static" / "uploads"     # apple photos (shown back to the user)
     PDF_FOLDER = BASE_DIR / "instance" / "pdfs"                       # generated farm plans
     ALLOWED_IMAGE_EXTENSIONS = {"png", "jpg", "jpeg"}

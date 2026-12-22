@@ -1,0 +1,27 @@
+{# One product card, used on the shop home and product list. #}
+{% macro product_card(product) %}
+<div class="product-card">
+    <a href="{{ url_for('shop.product_detail', product_id=product._id) }}" class="product-image">
+        <img src="{{ url_for('static', filename='images/products/' + product.image) }}" alt="{{ product.name }}" loading="lazy">
+    </a>
+    <div class="product-info">
+        <a href="{{ url_for('shop.product_detail', product_id=product._id) }}">
+            <h3>{{ product.name }}</h3>
+        </a>
+        <div class="product-rating" aria-label="Rated {{ product.rating }} out of 5">
+            {% for i in range(5) %}
+            <i class="fas fa-star {% if i < product.rating|int %}filled{% elif i < product.rating %}half-filled{% endif %}"></i>
+            {% endfor %}
+        </div>
+        <p class="product-description">{{ product.description|truncate(80) }}</p>
+        <div class="product-footer">
+            <span class="product-price">₹{{ "%.2f"|format(product.price) }}</span>
+            <form method="post" action="{{ url_for('shop.add_to_cart', product_id=product._id) }}">
+                <input type="hidden" name="quantity" value="1">
+                <input type="hidden" name="next" value="{{ request.full_path }}">
+                <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-cart-plus"></i> Add</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endmacro %}
