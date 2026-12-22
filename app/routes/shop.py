@@ -82,7 +82,7 @@ def product_detail(product_id):
         product = get_product_by_id(product_id)
         
         if not product:
-            flash('Product not found')
+            flash('Product not found', 'warning')
             return redirect(url_for('shop.products'))
         
         # Get product reviews
@@ -103,7 +103,7 @@ def product_detail(product_id):
             now=datetime.now()
         )
     except:
-        flash('Invalid product ID')
+        flash('Invalid product ID', 'warning')
         return redirect(url_for('shop.products'))
 
 @bp.route('/cart')
@@ -148,7 +148,7 @@ def checkout():
     if request.method == 'POST':
         # Process checkout (in a real app, you'd handle payment here)
         session['cart'] = {}
-        flash('Order placed successfully!')
+        flash('Order placed successfully!', 'success')
         return redirect(url_for('shop.order_confirmation'))
     
     cart = get_cart()
@@ -156,7 +156,7 @@ def checkout():
     subtotal = 0
     
     if not cart:
-        flash('Your cart is empty')
+        flash('Your cart is empty', 'warning')
         return redirect(url_for('shop.cart'))
     
     for product_id, item in cart.items():
@@ -208,7 +208,11 @@ def add_to_cart(product_id):
         cart[product_id] = {'quantity': quantity}
     
     session['cart'] = cart
-    flash('Product added to cart!')
+    flash('Added to your cart.', 'success')
+    # Go back to the page the button was on (only local paths are allowed)
+    next_url = request.form.get('next', '')
+    if next_url.startswith('/') and not next_url.startswith('//'):
+        return redirect(next_url)
     return redirect(url_for('shop.product_detail', product_id=product_id))
 
 @bp.route('/update-cart/<product_id>', methods=['POST'])
@@ -237,7 +241,7 @@ def remove_from_cart(product_id):
 @bp.route('/add-review/<product_id>', methods=['POST'])
 def add_review(product_id):
     if 'user_id' not in session:
-        flash('Please login to add a review')
+        flash('Please login to add a review', 'warning')
         return redirect(url_for('auth.login'))
     
     try:
@@ -245,11 +249,11 @@ def add_review(product_id):
         comment = request.form.get('comment')
         
         if not rating or rating < 1 or rating > 5:
-            flash('Please select a valid rating')
+            flash('Please select a valid rating', 'warning')
             return redirect(url_for('shop.product_detail', product_id=product_id))
         
         if not comment.strip():
-            flash('Please write a review comment')
+            flash('Please write a review comment', 'warning')
             return redirect(url_for('shop.product_detail', product_id=product_id))
         
         # Create review document
@@ -278,10 +282,10 @@ def add_review(product_id):
                 }
             )
         
-        flash('Review added successfully!')
+        flash('Review added successfully!', 'success')
         return redirect(url_for('shop.product_detail', product_id=product_id))
         
     except Exception as e:
         print(f"Error adding review: {e}")
-        flash('An error occurred while adding your review')
+        flash('An error occurred while adding your review', 'danger')
         return redirect(url_for('shop.product_detail', product_id=product_id))

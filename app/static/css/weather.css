@@ -1,422 +1,102 @@
-:root {
-    --primary-color: #4CAF50;
-    --primary-dark: #388E3C;
-    --primary-light: #C8E6C9;
-    --accent-color: #FF9800;
-    --text-color: #212121;
-    --secondary-text: #757575;
-    --divider-color: #BDBDBD;
-    --background-color: #f5f5f5;
-    --card-color: #ffffff;
-    --healthy-color: #4CAF50;
-    --warning-color: #FFC107;
-    --danger-color: #F44336;
-    --shadow: 0 2px 5px rgba(0,0,0,0.1);
-}
+/* ==========================================================================
+   Weather pages (weather/weather.html and weather/disease_forecast.html).
+   Every selector is scoped to .weather-page or .disease-page.
+   ========================================================================== */
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+/* ---------- Shared bits ---------- */
+.weather-page .wx-hero,
+.disease-page .wx-hero {
+    background: linear-gradient(135deg, var(--sv-green-600), var(--sv-green-800));
+    color: #fff;
+    border: 0;
+    border-radius: var(--sv-radius-lg);
+    padding: 1.75rem;
+    box-shadow: var(--sv-shadow);
 }
-
-body {
-    background-color: var(--background-color);
-    color: var(--text-color);
-    line-height: 1.6;
-}
-
-.container {
-    max-width: 1000px;
-    margin: 0 auto;
-    padding: 20px;
-}
-
-header {
-    text-align: center;
-    margin-bottom: 30px;
-    padding: 20px 0;
-    border-bottom: 1px solid var(--divider-color);
-}
-
-header h1 {
-    color: var(--primary-color);
-    margin-bottom: 10px;
-}
-
-header p {
-    color: var(--secondary-text);
-}
-
-section {
-    margin-bottom: 30px;
-    background-color: var(--card-color);
-    border-radius: 8px;
-    padding: 20px;
-    box-shadow: var(--shadow);
-}
-
-h2 {
-    color: var(--primary-dark);
-    margin-bottom: 20px;
-    border-bottom: 2px solid var(--primary-light);
-    padding-bottom: 10px;
-}
-
-.location-methods {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
-    justify-content: space-between;
-}
-
-.method {
-    flex: 1;
-    min-width: 250px;
-}
-
-.input-group {
-    display: flex;
-}
-
-input[type="text"] {
-    flex: 1;
-    padding: 10px 15px;
-    border: 1px solid var(--divider-color);
-    border-radius: 4px 0 0 4px;
-    font-size: 16px;
-}
-
-.btn {
-    padding: 10px 15px;
-    background-color: var(--primary-color);
-    color: white;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 16px;
-    transition: background-color 0.3s;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.btn:hover {
-    background-color: var(--primary-dark);
-}
-
-.btn.primary {
-    background-color: var(--accent-color);
-}
-
-.btn.primary:hover {
-    background-color: #F57C00;
-}
-
-.small-btn {
-    padding: 5px 10px;
-    background-color: var(--primary-light);
-    color: var(--primary-dark);
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 14px;
-    margin-top: 5px;
-}
-
-#search-city-btn {
-    border-radius: 0 4px 4px 0;
-}
-
-.coordinates {
-    margin-top: 10px;
-    padding: 10px;
-    background-color: var(--primary-light);
-    border-radius: 4px;
-    display: flex;
-    flex-direction: column;
-}
-
-.hidden {
-    display: none !important;
-}
-
-.weather-card, .prediction-card {
-    background-color: var(--card-color);
-    border-radius: 8px;
-    overflow: hidden;
-}
-
-.weather-header, .prediction-header {
-    padding: 15px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background-color: var(--primary-light);
-}
-
-.location h3 {
-    color: var(--primary-dark);
-    margin-bottom: 5px;
-}
-
-#date-time {
-    color: var(--secondary-text);
-    font-size: 14px;
-}
-
-.weather-data {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 15px;
-    padding: 20px;
-}
-
-.data-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 15px;
-    border: 1px solid var(--divider-color);
-    border-radius: 4px;
-    text-align: center;
-}
-
-.data-item i {
-    font-size: 24px;
-    color: var(--primary-color);
-    margin-bottom: 10px;
-}
-
-.data-item span {
-    color: var(--secondary-text);
-    margin-bottom: 5px;
-}
-
-.data-item strong {
-    font-size: 20px;
-}
-
-.recommendations {
-    padding: 20px;
-    border-top: 1px solid var(--divider-color);
-}
-
-.recommendations h4 {
-    color: var(--primary-dark);
-    margin-bottom: 15px;
-}
-
-.recommendations ul {
-    list-style-type: none;
-}
-
-.recommendations li {
-    padding: 8px 0;
-    border-bottom: 1px dashed var(--divider-color);
-    display: flex;
-    align-items: flex-start;
-}
-
-.recommendations li:last-child {
-    border-bottom: none;
-}
-
-.recommendations li::before {
-    content: '\f058';
-    font-family: 'Font Awesome 5 Free';
-    font-weight: 900;
-    color: var(--primary-color);
-    margin-right: 10px;
-}
-
-.action-buttons {
-    display: flex;
-    justify-content: center;
-    margin-top: 20px;
-}
-
-.prediction-details {
-    padding: 20px;
-}
-
-.risk-meter {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.risk-label {
-    font-weight: bold;
-    margin-bottom: 10px;
-}
-
-.meter {
-    width: 100%;
-    height: 24px;
-    background-color: #e0e0e0;
-    border-radius: 12px;
-    overflow: hidden;
-    margin-bottom: 10px;
-}
-
-.level {
-    height: 100%;
-    background-color: var(--primary-color);
-    width: 0;
-    transition: width 1s ease-in-out;
-}
-
-#confidence-percentage {
-    font-size: 18px;
-    font-weight: bold;
-}
-
-.status-indicator {
-    width: 50px;
-    height: 50px;
+.weather-page .wx-hero h2,
+.weather-page .wx-hero h3,
+.disease-page .wx-hero h3 { color: #fff; }
+.weather-page .wx-hero .wx-sub,
+.disease-page .wx-hero .wx-sub { color: rgba(255, 255, 255, .85); font-size: .92rem; }
+.weather-page .wx-hero img,
+.disease-page .wx-hero img {
+    width: 110px;
+    height: 110px;
+    background: rgba(255, 255, 255, .15);
     border-radius: 50%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background-color: var(--primary-light);
-    margin-right: 15px;
 }
 
-.status-indicator i {
-    font-size: 24px;
-    color: var(--primary-dark);
-}
+.weather-page .wx-stat,
+.disease-page .wx-stat { height: 100%; }
+.weather-page .wx-stat .wx-stat-label,
+.disease-page .wx-stat .wx-stat-label { color: var(--sv-muted); font-size: .85rem; font-weight: 500; }
+.weather-page .wx-stat .wx-stat-value,
+.disease-page .wx-stat .wx-stat-value { font-size: 1.5rem; font-weight: 600; color: var(--sv-text); line-height: 1.2; }
+.weather-page .wx-stat .sv-feature-icon,
+.disease-page .wx-stat .sv-feature-icon { width: 42px; height: 42px; font-size: 1.05rem; border-radius: 12px; margin: 0; flex-shrink: 0; }
 
-.loading-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
+/* ---------- Weather page ---------- */
+.weather-page .wx-temp { font-size: clamp(2.8rem, 8vw, 4rem); font-weight: 700; line-height: 1; }
+.weather-page .wx-desc { text-transform: capitalize; font-size: 1.1rem; }
+
+.weather-page .forecast-item {
+    text-align: center;
+    padding: 1rem .75rem;
     height: 100%;
-    background-color: rgba(0, 0, 0, 0.7);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    z-index: 1000;
 }
+.weather-page .forecast-item img { width: 56px; height: 56px; }
+.weather-page .forecast-item .forecast-day { font-weight: 600; }
+.weather-page .forecast-item .forecast-desc { text-transform: capitalize; color: var(--sv-muted); font-size: .82rem; }
 
-.spinner {
-    border: 5px solid rgba(255, 255, 255, 0.3);
-    border-radius: 50%;
-    border-top: 5px solid var(--primary-color);
-    width: 50px;
-    height: 50px;
-    animation: spin 1s linear infinite;
-    margin-bottom: 15px;
-}
-
-@keyframes spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-}
-
-#loading-text {
-    color: white;
-    font-size: 18px;
-}
-
-.modal {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.7);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 1000;
-}
-
-.modal-content {
-    background-color: var(--card-color);
-    padding: 30px;
-    border-radius: 8px;
-    max-width: 500px;
-    width: 80%;
+/* ---------- Disease forecast page ---------- */
+.disease-page .rec-list { list-style: none; padding: 0; margin: 0; }
+.disease-page .rec-list li {
     position: relative;
+    padding: .6rem 0 .6rem 1.75rem;
+    border-bottom: 1px solid var(--sv-border);
 }
-
-.close-modal {
+.disease-page .rec-list li:last-child { border-bottom: 0; }
+.disease-page .rec-list li::before {
+    content: "\f00c";
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
     position: absolute;
-    top: 10px;
-    right: 15px;
-    font-size: 24px;
-    cursor: pointer;
-    color: var(--secondary-text);
+    left: 0;
+    top: .65rem;
+    color: var(--sv-green-600);
+    font-size: .85rem;
 }
 
-.modal h3 {
-    color: var(--danger-color);
-    margin-bottom: 15px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
+/* Status indicator classes are set by static/js/weather.js */
+.disease-page .status-indicator {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 1.6rem;
+    flex-shrink: 0;
+    background: var(--sv-green-50);
+    color: var(--sv-green-600);
 }
+.disease-page .status-healthy { background: var(--sv-green-100); color: var(--sv-green-700); }
+.disease-page .status-warning { background: #fff4e3; color: var(--sv-amber-600); }
+.disease-page .status-danger  { background: rgba(var(--bs-danger-rgb), .1); color: var(--bs-danger); }
 
-#error-message {
-    margin-bottom: 20px;
+/* Risk meter (.level + .risk-* set by JS) */
+.disease-page .meter {
+    height: 12px;
+    background: var(--sv-green-50);
+    border: 1px solid var(--sv-border);
+    border-radius: 999px;
+    overflow: hidden;
 }
-
-footer {
-    text-align: center;
-    padding: 20px 0;
-    color: var(--secondary-text);
-    font-size: 14px;
+.disease-page .meter .level {
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    transition: width .8s var(--sv-ease);
 }
-
-@media (max-width: 768px) {
-    .location-methods {
-        flex-direction: column;
-    }
-    
-    .weather-data {
-        grid-template-columns: 1fr;
-    }
-}
-
-/* Disease status colors */
-.status-healthy {
-    background-color: var(--healthy-color) !important;
-}
-
-.status-healthy i {
-    color: white !important;
-}
-
-.status-warning {
-    background-color: var(--warning-color) !important;
-}
-
-.status-warning i {
-    color: white !important;
-}
-
-.status-danger {
-    background-color: var(--danger-color) !important;
-}
-
-.status-danger i {
-    color: white !important;
-}
-
-/* Risk level colors */
-.risk-low {
-    background-color: var(--healthy-color);
-}
-
-.risk-medium {
-    background-color: var(--warning-color);
-}
-
-.risk-high {
-    background-color: var(--danger-color);
-}
+.disease-page .risk-low    { background: var(--sv-green-500); }
+.disease-page .risk-medium { background: var(--sv-amber-500); }
+.disease-page .risk-high   { background: var(--bs-danger); }

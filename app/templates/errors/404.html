@@ -1,23 +1,22 @@
 {% extends 'base.html' %}
 
-{% block title %}Page Not Found - Personal Farm Planner{% endblock %}
+{% block title %}Page not found{% endblock %}
 
 {% block content %}
-<div class="container">
-    <div class="error-container">
-        <h1 class="display-1 text-muted">404</h1>
-        <h2 class="mb-4">Page Not Found</h2>
-        <p class="lead mb-4">The page you are looking for might have been removed, had its name changed, or is temporarily unavailable.</p>
-        <div>
-            <a href="{{ url_for('main.index') }}" class="btn btn-primary">
-                <i class="fas fa-home me-2"></i>Return to Home
-            </a>
+<section class="sv-section">
+    <div class="container text-center" style="max-width:640px">
+        <div class="sv-feature-icon mx-auto mb-4" style="width:84px;height:84px;font-size:2rem;border-radius:24px"><i class="fas fa-seedling"></i></div>
+        <p class="sv-eyebrow mb-2">Error 404</p>
+        <h1 class="sv-section-title">Page not found</h1>
+        <p class="sv-section-lead mx-auto mb-4">We couldn't find that page. It may have moved, or the link may be wrong.</p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a href="{{ url_for('main.index') }}" class="btn btn-primary"><i class="fas fa-house me-2"></i>Back to home</a>
             {% if session.get('user_id') %}
-                <a href="{{ url_for('farm.dashboard') }}" class="btn btn-outline-primary ms-2">
-                    <i class="fas fa-tachometer-alt me-2"></i>Go to Dashboard
-                </a>
+                <a href="{{ url_for('farm.dashboard') }}" class="btn btn-outline-primary"><i class="fas fa-gauge me-2"></i>My dashboard</a>
+            {% else %}
+                <a href="{{ url_for('disease.grapeDis') }}" class="btn btn-outline-primary"><i class="fas fa-leaf me-2"></i>Check a leaf</a>
             {% endif %}
         </div>
     </div>
-</div>
-{% endblock %} 
+</section>
+{% endblock %}

@@ -1,20 +1,36 @@
-"""Farming chatbot: text questions go to Langflow, photos go to Gemini."""
+"""AI farm assistant: text and photo questions are answered by Google Gemini."""
 import base64
 import io
+import json
+import logging
 
 import requests
 from flask import Blueprint, jsonify, render_template, request
-from PIL import Image
+from PIL import Image, UnidentifiedImageError
 
 from app.config import Config
 
 bp = Blueprint("chatbot", __name__)
+log = logging.getLogger(__name__)
 
-LANGFLOW_ID = Config.LANGFLOW_ID
-FLOW_ID = Config.LANGFLOW_FLOW_ID
-BASE_API_URL = Config.LANGFLOW_BASE_URL
-TOKEN = Config.LANGFLOW_TOKEN
-GEMINI_API_KEY = Config.GEMINI_API_KEY
+LANGUAGE_NAMES = {
+    "en": "English", "hi": "Hindi", "mr": "Marathi", "gu": "Gujarati", "kn": "Kannada",
+    "ta": "Tamil", "te": "Telugu", "ml": "Malayalam", "bn": "Bengali", "pa": "Punjabi",
+}
+
+SYSTEM_PROMPT = (
+    "You are the Sasyavardhana farm assistant, an agronomy expert for grape growers in India. "
+    "Help with grape diseases (black rot, leaf blight, ESCA, downy and powdery mildew and others), "
+    "pests, nutrition, irrigation, pruning, spraying schedules, harvest and general farm care. "
+    "When a photo is given, describe what you see, name the most likely problem, say how sure you are, "
+    "and give practical treatment and prevention steps. Prefer integrated pest management and safe "
+    "pesticide use; mention dosage only as typical label ranges and tell the farmer to follow the label "
+    "and local agriculture officer advice. If a question is not about farming, answer briefly and steer "
+    "back to farming. Keep answers short and practical: a one-line summary, then bullet points. "
+    "Use simple words. Reply in {language}."
+)
+MAX_HISTORY_TURNS = 10
+MAX_IMAGE_SIDE = 1280
 
 
 def allowed_file(filename):
@@ -25,116 +41,114 @@ def allowed_file(filename):
 def chatbot():
     return render_template('chatbot/chat.html')
 
+
 @bp.route('/api/chat', methods=['POST'])
 def chat():
-    try:
-        # Get message from form data or JSON
-        if request.content_type and 'multipart/form-data' in request.content_type:
-            message = request.form.get('message', '')
-            file = request.files.get('file')
-        else:
-            data = request.get_json()
-            message = data.get('message', '')
-            file = None
-
-        if not message and not file:
-            return jsonify({"error": "Empty message and no file provided"}), 400
-
-        # If there's a file, process it with Gemini
-        if file and allowed_file(file.filename):
-            return process_image_with_gemini(file, message)
-
-        # If no file, process text with Langflow
-        return process_text_with_langflow(message)
-
-    except Exception as e:
-        return jsonify({
-            "error": "Server Error",
-            "details": str(e)
-        }), 500
-
-def process_text_with_langflow(message):
-    url = f"{BASE_API_URL}/lf/{LANGFLOW_ID}/api/v1/run/{FLOW_ID}"
-    
-    headers = {
-        "Authorization": f"Bearer {TOKEN}",
-        "Content-Type": "application/json"
-    }
-
-    payload = {
-        "input_value": message,
-        "output_type": "chat",
-        "input_type": "chat"
-    }
-
-    response = requests.post(url, headers=headers, json=payload)
-    
-    if response.status_code == 200:
-        response_data = response.json()
-        try:
-            message_text = response_data['outputs'][0]['outputs'][0]['results']['message']['text']
-            return jsonify({"response": message_text})
-        except (KeyError, IndexError) as e:
-            return jsonify({
-                "error": "Response Processing Error",
-                "details": f"Could not extract message from API response: {str(e)}"
-            }), 500
+    if request.content_type and 'multipart/form-data' in request.content_type:
+        form = request.form
+        message = (form.get('message') or '').strip()
+        language = form.get('language') or form.get('lang') or 'en'
+        history = _parse_history(form.get('history'))
+        file = request.files.get('image') or request.files.get('file')
     else:
-        return jsonify({
-            "error": "API Error",
-            "details": f"Error {response.status_code}: {response.text}"
-        }), response.status_code
+        data = request.get_json(silent=True) or {}
+        message = (data.get('message') or '').strip()
+        language = data.get('language') or data.get('lang') or 'en'
+        history = _parse_history(data.get('history'))
+        file = None
 
-def process_image_with_gemini(file, query):
-    try:
-        # Read and process image
-        img_bytes = file.read()
-        img = Image.open(io.BytesIO(img_bytes))
-        
-        # Convert image to base64 for API request
-        buffered = io.BytesIO()
-        img.save(buffered, format="JPEG")
-        img_base64 = base64.b64encode(buffered.getvalue()).decode('utf-8')
-        
-        # Prepare the API request
-        api_url = f"https://generativelanguage.googleapis.com/v1beta/models/{Config.GEMINI_MODEL}:generateContent"
-        headers = {
-            "Content-Type": "application/json",
-            "x-goog-api-key": GEMINI_API_KEY
-        }
-        
-        payload = {
-            "contents": [
-                {
-                    "parts": [
-                        {"text": query if query else "What's in this image?"},
-                        {
-                            "inline_data": {
-                                "mime_type": "image/jpeg",
-                                "data": img_base64
-                            }
-                        }
-                    ]
-                }
-            ]
-        }
-        
-        # Make the API request
-        response = requests.post(api_url, headers=headers, json=payload)
-        response_json = response.json()
-        
-        # Extract the generated text
+    if file and not file.filename:
+        file = None
+    if not message and not file:
+        return jsonify({"error": "Please type a question or attach a photo."}), 400
+    if file and not allowed_file(file.filename):
+        return jsonify({"error": "Please upload a JPG, PNG or WEBP image."}), 400
+    if not Config.GEMINI_API_KEY:
+        return jsonify({"error": "The AI assistant is not set up yet (GEMINI_API_KEY is missing in .env)."}), 503
+
+    parts = []
+    if file:
         try:
-            generated_text = response_json['candidates'][0]['content']['parts'][0]['text']
-        except (KeyError, IndexError):
-            generated_text = "Error extracting response from API"
-            if 'error' in response_json:
-                generated_text += f": {response_json['error']['message']}"
+            parts.append({"inline_data": {"mime_type": "image/jpeg", "data": _image_to_base64(file)}})
+        except (UnidentifiedImageError, OSError):
+            return jsonify({"error": "That file could not be read as an image."}), 400
+    parts.append({"text": message or "Please look at this photo of my crop and tell me what is wrong and what to do."})
 
-        return jsonify({
-            'response': generated_text,
-            'image': img_base64
-        })
-    
-    except Exception as e:
-        return jsonify({'error': str(e)}), 500
+    try:
+        reply = ask_gemini(parts, history, language)
+    except GeminiError as e:
+        return jsonify({"error": str(e)}), 502
+    return jsonify({"response": reply})
+
+
+class GeminiError(Exception):
+    pass
+
+
+def ask_gemini(parts, history, language):
+    """Send one user turn (plus earlier turns) to Gemini and return the reply text."""
+    lang_name = LANGUAGE_NAMES.get(language.split('-')[0].lower(), language)
+    contents = history + [{"role": "user", "parts": parts}]
+    payload = {
+        "system_instruction": {"parts": [{"text": SYSTEM_PROMPT.format(language=lang_name)}]},
+        "contents": contents,
+        "generationConfig": {"temperature": 0.6, "maxOutputTokens": 1024},
+    }
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{Config.GEMINI_MODEL}:generateContent"
+    try:
+        resp = requests.post(url, headers={"x-goog-api-key": Config.GEMINI_API_KEY}, json=payload, timeout=60)
+    except requests.RequestException as e:
+        log.warning("Gemini request failed: %s", e)
+        raise GeminiError("Could not reach the AI service. Check your internet connection and try again.")
+
+    data = resp.json() if resp.headers.get('content-type', '').startswith('application/json') else {}
+    if resp.status_code != 200:
+        detail = (data.get('error') or {}).get('message', resp.text[:200])
+        log.warning("Gemini error %s: %s", resp.status_code, detail)
+        if resp.status_code in (400, 403) and 'API key' in detail:
+            raise GeminiError("The Gemini API key is invalid. Update GEMINI_API_KEY in .env.")
+        if resp.status_code == 404:
+            raise GeminiError(f"The Gemini model '{Config.GEMINI_MODEL}' is not available. Set GEMINI_MODEL in .env.")
+        if resp.status_code == 429:
+            raise GeminiError("The AI service is busy (quota reached). Please try again in a minute.")
+        raise GeminiError("The AI service returned an error. Please try again.")
+
+    try:
+        candidate = data['candidates'][0]
+        text = ''.join(p.get('text', '') for p in candidate['content']['parts']).strip()
+    except (KeyError, IndexError, TypeError):
+        text = ''
+    if not text:
+        raise GeminiError("The AI could not answer that. Try rephrasing your question.")
+    return text
+
+
+def _image_to_base64(file):
+    img = Image.open(io.BytesIO(file.read()))
+    img = img.convert('RGB')
+    img.thumbnail((MAX_IMAGE_SIDE, MAX_IMAGE_SIDE))
+    buf = io.BytesIO()
+    img.save(buf, format='JPEG', quality=88)
+    return base64.b64encode(buf.getvalue()).decode('ascii')
+
+
+def _parse_history(raw):
+    """Accept earlier turns as [{"role": "user"|"model"|"bot", "text": "..."}] (JSON string or list)."""
+    if not raw:
+        return []
+    try:
+        items = json.loads(raw) if isinstance(raw, str) else raw
+    except ValueError:
+        return []
+    turns = []
+    for item in items[-MAX_HISTORY_TURNS * 2:] if isinstance(items, list) else []:
+        if not isinstance(item, dict):
+            continue
+        text = str(item.get('text') or item.get('content') or '').strip()[:4000]
+        if not text:
+            continue
+        role = 'user' if item.get('role') == 'user' else 'model'
+        turns.append({"role": role, "parts": [{"text": text}]})
+    while turns and turns[0]['role'] != 'user':  # Gemini expects the first turn to be the user's
+        turns.pop(0)
+    return turns

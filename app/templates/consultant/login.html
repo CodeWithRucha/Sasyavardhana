@@ -1,44 +1,31 @@
-{% extends 'base.html' %}
+{% extends 'auth/_layout.html' %}
+{% from 'auth/_fields.html' import input %}
 
-{% block title %}Consultant Login - Grape Farm Planner{% endblock %}
+{% block title %}Consultant log in{% endblock %}
 
-{% block content %}
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-6 col-lg-5">
-            <div class="card shadow-lg border-0 rounded-lg mt-5">
-                <div class="card-header bg-success text-white text-center py-4">
-                    <h3 class="my-2"><i class="fas fa-user-md me-2"></i>Consultant Sign In</h3>
-                </div>
-                <div class="card-body p-4">
-                    <form method="POST" action="{{ url_for('consultant.consultant_login') }}">
-                        <div class="mb-3">
-                            <label for="email" class="form-label">Email</label>
-                            <div class="input-group">
-                                <span class="input-group-text"><i class="fas fa-envelope"></i></span>
-                                <input type="email" class="form-control" id="email" name="email" required placeholder="Enter your email">
-                            </div>
-                        </div>
-                        
-                        <div class="mb-4">
-                            <label for="password" class="form-label">Password</label>
-                            <div class="input-group">
-                                <span class="input-group-text"><i class="fas fa-lock"></i></span>
-                                <input type="password" class="form-control" id="password" name="password" required placeholder="Enter your password">
-                            </div>
-                        </div>
-                        
-                        <div class="d-grid">
-                            <button type="submit" class="btn btn-success btn-lg">Sign In</button>
-                        </div>
-                    </form>
-                </div>
-                <div class="card-footer text-center py-3">
-                    <div class="small">Don't have an account? <a href="{{ url_for('consultant.consultant_signup') }}">Sign up as Consultant</a></div>
-                    <div class="small mt-2">Are you a farmer? <a href="{{ url_for('auth.login') }}">Login as Farmer</a></div>
-                </div>
-            </div>
-        </div>
+{% block auth_side %}
+<h2>Consultant desk</h2>
+<p>Support the farmers who chose you as their expert.</p>
+<ul>
+    <li><i class="fas fa-circle-check"></i><span>See your farmers and their farms</span></li>
+    <li><i class="fas fa-circle-check"></i><span>Review schedules and tasks</span></li>
+    <li><i class="fas fa-circle-check"></i><span>Leave advice directly on a farm</span></li>
+</ul>
+{% endblock %}
+
+{% block auth_form %}
+<span class="sv-badge mb-3"><i class="fas fa-user-tie"></i> For consultants</span>
+<h1>Consultant log in</h1>
+<p class="text-muted mb-4">Use your consultant account email and password.</p>
+<form method="POST" action="{{ url_for('consultant.consultant_login') }}">
+    {{ input('email', 'Email', 'fa-envelope', 'email', 'you@example.com', 'autocomplete="email" autofocus') }}
+    {{ input('password', 'Password', 'fa-lock', 'password', 'Your password', 'autocomplete="current-password"') }}
+    <div class="d-grid mt-4">
+        <button type="submit" class="btn btn-primary btn-lg">Log in</button>
     </div>
+</form>
+<div class="auth-switch d-flex flex-column flex-sm-row justify-content-between gap-2">
+    <span>New consultant? <a href="{{ url_for('consultant.consultant_signup') }}" class="fw-semibold">Create an account</a></span>
+    <a href="{{ url_for('auth.login') }}" class="text-muted"><i class="fas fa-tractor me-1"></i>Farmer log in</a>
 </div>
-{% endblock %} 
+{% endblock %}

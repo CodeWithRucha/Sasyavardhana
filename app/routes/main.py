@@ -1,32 +1,28 @@
 """Landing page, home page and error pages."""
 from flask import Blueprint, current_app, flash, redirect, render_template, session, url_for
 
-from app.ml.disease_info import class_names
-
 bp = Blueprint("main", __name__)
 
 
 @bp.route('/')
 def index():
-    return render_template('landing.html', diseases=class_names)
+    return render_template('main/index.html')
 
 
 @bp.route('/farm_planner')
 def farm_planner():
+    """Farm planner entry point: the dashboard for farmers, otherwise log in first."""
     if 'user_id' in session:
-        # If user is logged in, redirect to dashboard
         return redirect(url_for('farm.dashboard'))
-    return render_template('home.html')
+    flash('Log in or create a free account to use the farm planner.', 'info')
+    return redirect(url_for('auth.login', next=url_for('farm.dashboard')))
 
 
+# Old addresses of the two previous home pages
 @bp.route('/demo1')
-def demo1():
-    
-    return render_template('home.html')
 @bp.route('/main_without_login')
-def main_without_login():
-    
-    return render_template('landing.html')
+def old_home():
+    return redirect(url_for('main.index'), code=301)
 
 
 # Error handlers (registered for the whole app)

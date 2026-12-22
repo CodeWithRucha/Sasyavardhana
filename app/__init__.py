@@ -33,7 +33,7 @@ def create_app(config_class=Config, init_database=True):
         app.logger.warning("SECRET_KEY is not set in .env - using a random key, so users are logged out on every restart.")
         app.config["SECRET_KEY"] = secrets.token_hex(32)
 
-    for folder in (config_class.UPLOAD_FOLDER, config_class.APPLE_UPLOAD_FOLDER, config_class.PDF_FOLDER):
+    for folder in (config_class.UPLOAD_FOLDER, config_class.PDF_FOLDER):
         folder.mkdir(parents=True, exist_ok=True)
 
     _register_template_helpers(app)
@@ -54,8 +54,11 @@ def _register_blueprints(app):
 
 def _register_template_helpers(app):
     @app.context_processor
-    def inject_now():
-        return {"now": datetime.now()}
+    def inject_globals():
+        from flask import session
+        cart = session.get("cart", {}) or {}
+        cart_count = sum(item.get("quantity", 0) for item in cart.values() if isinstance(item, dict))
+        return {"now": datetime.now(), "cart_count": cart_count}
 
     @app.template_filter("timestamp_to_time")
     def timestamp_to_time(unix_timestamp):
@@ -69,7 +72,7 @@ def _register_template_helpers(app):
 def _init_database():
     """Create indexes and load starter data the first time the app runs."""
     from app.db.farm_planner import init_grape_varieties
-    from app.db.sample_data import load_sample_data
+    from app.db.sample_data import load_sample_data, remove_retired_products
     from app.db.shop import init_db, products_collection
 
     init_db()
@@ -77,3 +80,4 @@ def _init_database():
     if products_collection.count_documents({}) == 0:
         print("No products found. Loading sample data...")
         load_sample_data()
+    remove_retired_products()

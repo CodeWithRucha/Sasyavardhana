@@ -11,10 +11,10 @@ pymongo
 tensorflow
 numpy
 pandas
-scikit-learn
+scikit-learn==1.6.1  # must match the version grape_variety_model.pkl was saved with
 joblib
 pillow
-opencv-python-headless
+opencv-python-headless>=4.8,<5  # 5.x drops the face detector used by the leaf check
 
 # AI and PDF
 google-generativeai

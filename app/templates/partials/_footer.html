@@ -1,0 +1,54 @@
+<footer class="sv-footer">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6">
+                <a class="sv-brand mb-3" href="{{ url_for('main.index') }}">
+                    <span class="sv-brand-mark"><i class="fas fa-seedling"></i></span>
+                    Sasyavardhana
+                </a>
+                <p class="mb-4 pe-lg-4">AI tools for grape farmers: spot leaf diseases early, plan the season, follow the weather and get expert advice in one place.</p>
+                <div class="sv-social">
+                    <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" aria-label="X"><i class="fab fa-x-twitter"></i></a>
+                    <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="#" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-6 col-6">
+                <h6>Smart tools</h6>
+                <ul>
+                    <li><a href="{{ url_for('disease.indexDis') }}">Disease detection</a></li>
+                    <li><a href="{{ url_for('weather.disease_weather') }}">Risk forecast</a></li>
+                    <li><a href="{{ url_for('weather.weather1') }}">Weather</a></li>
+                    <li><a href="{{ url_for('grape_variety.grapetyperec') }}">Variety advisor</a></li>
+                    <li><a href="{{ url_for('chatbot.chatbot') }}">AI assistant</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-2 col-md-6 col-6">
+                <h6>Platform</h6>
+                <ul>
+                    <li><a href="{{ url_for('main.farm_planner') }}">Farm planner</a></li>
+                    <li><a href="{{ url_for('shop.shop') }}">Shop</a></li>
+                    <li><a href="{{ url_for('consultant.consultant_signup') }}">Join as consultant</a></li>
+                    {% if session.get('user_id') or session.get('consultant_id') %}
+                        <li><a href="{{ url_for('auth.logout') }}">Log out</a></li>
+                    {% else %}
+                        <li><a href="{{ url_for('auth.login') }}">Log in</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <h6>Contact</h6>
+                <ul class="sv-contact">
+                    <li><i class="fas fa-envelope"></i><a href="mailto:sasyavardhana@gmail.com">sasyavardhana@gmail.com</a></li>
+                    <li><i class="fas fa-phone"></i><span>+91 98765 43210</span></li>
+                    <li><i class="fas fa-location-dot"></i><span>Sasyavardhana Park, Nashik, Maharashtra</span></li>
+                </ul>
+            </div>
+        </div>
+        <div class="sv-footer-bottom d-flex flex-column flex-md-row justify-content-between gap-2">
+            <span>&copy; {{ now.year }} Sasyavardhana. All rights reserved.</span>
+            <span>Made for grape farmers in India <i class="fas fa-heart text-danger ms-1"></i></span>
+        </div>
+    </div>
+</footer>

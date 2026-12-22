@@ -1,0 +1,27 @@
+{# Shared page header for inner pages.
+   Usage: {% from 'partials/_macros.html' import page_header %}
+          {{ page_header('Title', 'Subtitle', 'fa-leaf', [('Smart tools', None)]) }} #}
+{% macro page_header(title, subtitle='', icon='', crumbs=[]) %}
+<section class="sv-page-header">
+    <div class="container position-relative" style="z-index:1">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Home</a></li>
+                {% for label, href in crumbs %}
+                    {% if href %}<li class="breadcrumb-item"><a href="{{ href }}">{{ label }}</a></li>
+                    {% else %}<li class="breadcrumb-item active" aria-current="page">{{ label }}</li>{% endif %}
+                {% endfor %}
+                <li class="breadcrumb-item active" aria-current="page">{{ title }}</li>
+            </ol>
+        </nav>
+        <div class="d-flex align-items-center gap-3">
+            {% if icon %}<div class="sv-page-icon"><i class="fas {{ icon }}"></i></div>{% endif %}
+            <div>
+                <h1>{{ title }}</h1>
+                {% if subtitle %}<p>{{ subtitle }}</p>{% endif %}
+            </div>
+        </div>
+        {{ caller() if caller }}
+    </div>
+</section>
+{% endmacro %}

@@ -1,28 +1,19 @@
 {% extends 'base.html' %}
+{% from 'partials/_macros.html' import page_header %}
 
-{% block title %}Farming Schedule - {{ farm.farm_name }}{% endblock %}
+{% block title %}Schedule: {{ farm.farm_name }}{% endblock %}
 
 {% block content %}
+<div class="sv-planner">
+{{ page_header('Farming schedule', 'Set your planting date to generate a complete schedule for ' ~ farm.farm_name ~ '.', 'fa-calendar-alt', [('Farm planner', url_for('farm.dashboard')), (farm.farm_name, url_for('farm.farm_details', farm_id=farm._id))]) }}
+
+<section class="sv-section-sm">
 <div class="container">
-    <div class="row mb-4">
-        <div class="col-md-12">
-            <nav aria-label="breadcrumb">
-                <ol class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="{{ url_for('farm.dashboard') }}">Dashboard</a></li>
-                    <li class="breadcrumb-item"><a href="{{ url_for('farm.farm_details', farm_id=farm._id) }}">{{ farm.farm_name }}</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">Farming Schedule</li>
-                </ol>
-            </nav>
-            <h2 class="mb-3">Farming Schedule</h2>
-            <p class="text-muted">Set your planting date to generate a comprehensive schedule for your grape cultivation.</p>
-        </div>
-    </div>
-    
-    <div class="row">
+    <div class="row g-4">
         <div class="col-lg-8">
-            <div class="card shadow-sm border-0 mb-4">
-                <div class="card-header bg-white">
-                    <h5 class="mb-0">{% if schedule %}Update{% else %}Create{% endif %} Farming Schedule</h5>
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h2>{% if schedule %}Update{% else %}Create{% endif %} farming schedule</h2>
                 </div>
                 <div class="card-body">
                     <form method="POST" action="{{ url_for('farm.farm_schedule', farm_id=farm._id) }}">
@@ -37,7 +28,7 @@
                         </div>
                         
                         <div class="alert alert-info" role="alert">
-                            <h5 class="alert-heading"><i class="fas fa-info-circle me-2"></i>Important Information</h5>
+                            <h3 class="alert-heading h6"><i class="fas fa-info-circle me-2"></i>What you get</h3>
                             <p>Setting the planting date will generate a comprehensive 3-year farming plan that includes:</p>
                             <ul>
                                 <li>Watering schedule based on growth stages</li>
@@ -62,23 +53,23 @@
             </div>
             
             {% if schedule %}
-                <div class="card shadow-sm border-0">
-                    <div class="card-header bg-white">
-                        <h5 class="mb-0">Current Schedule Summary</h5>
+                <div class="card">
+                    <div class="card-header">
+                        <h2>Current schedule summary</h2>
                     </div>
                     <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="d-flex justify-content-between flex-wrap gap-3 mb-4">
                             <div>
                                 <h6 class="mb-1">Planting Date</h6>
-                                <p class="mb-0 text-primary fw-bold">{{ schedule.planting_date.strftime('%B %d, %Y') }}</p>
+                                <p class="mb-0 sv-text-green fw-bold">{{ schedule.planting_date.strftime('%B %d, %Y') }}</p>
                             </div>
                             <div>
                                 <h6 class="mb-1">Full Production By</h6>
-                                <p class="mb-0 text-primary fw-bold">{{ schedule.end_date.strftime('%B %Y') }}</p>
+                                <p class="mb-0 sv-text-green fw-bold">{{ schedule.end_date.strftime('%B %Y') }}</p>
                             </div>
                             <div>
                                 <h6 class="mb-1">Total Tasks</h6>
-                                <p class="mb-0 text-primary fw-bold">{{ schedule.tasks|length }}</p>
+                                <p class="mb-0 sv-text-green fw-bold">{{ schedule.tasks|length }}</p>
                             </div>
                         </div>
                         
@@ -177,9 +168,9 @@
         </div>
         
         <div class="col-lg-4">
-            <div class="card shadow-sm border-0 mb-4">
-                <div class="card-header bg-white">
-                    <h5 class="mb-0">Recommended Planting Times</h5>
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h2>Recommended planting times</h2>
                 </div>
                 <div class="card-body">
                     <p class="text-muted">Optimal planting periods for {{ farm.grape_variety }} in your region:</p>
@@ -202,7 +193,7 @@
                         <small class="text-muted">For regions with mild winters and no harsh frost</small>
                     </div>
                     
-                    <div class="alert alert-warning" role="alert">
+                    <div class="alert alert-warning mb-0" role="alert">
                         <small>
                             <i class="fas fa-exclamation-triangle me-1"></i>
                             Avoid planting during extreme temperature periods or heavy rainy seasons.
@@ -211,9 +202,9 @@
                 </div>
             </div>
             
-            <div class="card shadow-sm border-0">
-                <div class="card-header bg-white">
-                    <h5 class="mb-0">Grape Variety Info</h5>
+            <div class="card">
+                <div class="card-header">
+                    <h2>Grape variety info</h2>
                 </div>
                 <div class="card-body">
                     <h6 class="mb-2">{{ farm.grape_variety }}</h6>
@@ -283,7 +274,7 @@
                         'resistance': 'Medium'
                     }) %}
                     
-                    <table class="table table-borderless">
+                    <table class="table table-borderless table-sm">
                         <tbody>
                             <tr>
                                 <td class="text-muted">Type</td>
@@ -329,6 +320,8 @@
             </div>
         </div>
     </div>
+</div>
+</section>
 </div>
 {% endblock %}
 

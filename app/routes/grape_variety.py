@@ -166,7 +166,7 @@ def validate_parameters(data):
     # Define acceptable ranges for grape cultivation
     valid_ranges = {
         "Temperature (°C)": (10, 38),
-        "Humidity (%)": (6, 35),  # Updated for air humidity (not soil)
+        "Humidity (%)": (15, 95),  # air humidity; the model was trained on about 20-90%
         "Soil pH": (4.5, 8.5),
         "Soil Moisture (%)": (10, 60),
         "N (Nitrogen)": (50, 300),

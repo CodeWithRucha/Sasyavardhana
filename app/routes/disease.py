@@ -1,17 +1,21 @@
-"""Disease detection from photos: grape leaves and apples."""
+"""Grape leaf disease detection from photos."""
 import base64
+import binascii
+import logging
 import os
+import uuid
 
 import numpy as np
-from flask import Blueprint, jsonify, render_template, request, url_for
-from werkzeug.utils import secure_filename
+from flask import Blueprint, jsonify, render_template, request
 
 from app.config import Config
-from app.ml.disease_info import class_names, class_namesgrape, disease_info
-from app.ml.image_checks import is_apple_image, is_grape_leaf_image, preprocess_image
-from app.ml.loader import get_apple_disease_model, get_grape_disease_model
+from app.ml.disease_info import class_names, disease_info
+from app.ml.image_checks import MIN_CONFIDENCE, is_grape_leaf_image, preprocess_image
+from app.ml.loader import get_grape_disease_model
 
 bp = Blueprint("disease", __name__)
+log = logging.getLogger(__name__)
+ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
 
 
 @bp.route('/disease-detection')
@@ -22,179 +26,85 @@ def indexDis():
 def grapeDis():
     return render_template('disease/grape.html', diseases=class_names)
 
-@bp.route('/disease-apple')
-def appleDis():
-    return render_template('disease/apple.html', diseases=class_names)
-
-@bp.route('/predict', methods=['POST','GET'])
+@bp.route('/predict', methods=['POST'])
 def predict():
-    if 'file' not in request.files:
-        return jsonify({'error': 'No file part', 'is_leaf': False})
-    
-    file = request.files['file']
-    
-    if file.filename == '':
-        return jsonify({'error': 'No selected file', 'is_leaf': False})
-    
-    if file:
-        # Check if it's an image file
-        allowed_extensions = {'png', 'jpg', 'jpeg'}
-        if '.' not in file.filename or file.filename.rsplit('.', 1)[1].lower() not in allowed_extensions:
-            return jsonify({
-                'error': 'File must be an image (PNG, JPG, JPEG)', 
-                'is_leaf': False
-            })
-        
-        # Save the file
-        filepath = os.path.join(str(Config.UPLOAD_FOLDER), file.filename)
-        file.save(filepath)
-        
-        # Check if it's a grape leaf
-        is_leaf, leaf_message = is_grape_leaf_image(filepath)
-        
-        if not is_leaf:
-            result = {
-                'prediction': 'Unsupported',
-                'confidence': 0.0,
-                'message': leaf_message,
-                'is_leaf': False
-            }
-            return jsonify(result)
-        
-        # Preprocess and predict
-        try:
-            img = preprocess_image(filepath)
-            pred = get_grape_disease_model().predict(img)[0]
-            predicted_class_index = np.argmax(pred)
-            predicted_disease = class_names[predicted_class_index]
-            confidence = float(pred[predicted_class_index])
-            
-            # Get disease information
-            disease_data = disease_info.get(predicted_disease, {})
-            symptoms = disease_data.get('symptoms', [])
-            pesticides = disease_data.get('pesticides', [])
-            prevention = disease_data.get('prevention', [])
-            
-            result = {
-                'prediction': predicted_disease,
-                'confidence': confidence,
-                'message': f'This grape leaf appears to have {predicted_disease} with {confidence:.2%} confidence.',
-                'is_leaf': True,
-                'disease_info': {
-                    'symptoms': symptoms,
-                    'pesticides': pesticides,
-                    'prevention': prevention
-                }
-            }
-            return jsonify(result)
-        
-        except Exception as e:
-            return jsonify({
-                'error': str(e), 
-                'is_leaf': True
-            })
+    """Diagnose an uploaded photo (form field "file")."""
+    file = request.files.get('file')
+    if not file or file.filename == '':
+        return jsonify({'error': 'Please choose a photo first.', 'is_leaf': False})
+    ext = file.filename.rsplit('.', 1)[-1].lower() if '.' in file.filename else ''
+    if ext not in ALLOWED_EXTENSIONS:
+        return jsonify({'error': 'The file must be an image (JPG, PNG or WEBP).', 'is_leaf': False})
 
-@bp.route('/predictgrape', methods=['POST'])
-def predictgrape():
-    """
-    Handle image upload and prediction.
-    """
-    if 'file' not in request.files:
-        return jsonify({'error': 'No file uploaded'})
-    
-    file = request.files['file']
-    if file.filename == '':
-        return jsonify({'error': 'No file selected'})
-    
-    # Save the uploaded file
-    filename = secure_filename(file.filename)
-    filepath = os.path.join(str(Config.APPLE_UPLOAD_FOLDER), filename)
+    filepath = _temp_path(ext)
     file.save(filepath)
-    print(f"File saved  {filepath}") 
-    # Check if the image is of an apple
-    if not is_apple_image(filepath):
-        return jsonify({'error': 'Unsupported image. Please upload an image of an apple.'})
-   
-    # Preprocess the image and make a prediction
-    img_array = preprocess_image(filepath)
-   
-    prediction = get_apple_disease_model().predict(img_array)
-    
-    predicted_class = np.argmax(prediction)
-    
-    disease_label = class_namesgrape[predicted_class]
-    
-    # Get confidence scores for all classes
-    confidence_scores = {class_namesgrape[i]: float(prediction[0][i]) for i in range(len(class_namesgrape))}
-    
-    return jsonify({
-        'disease': disease_label, 
-        'image_url': url_for('static', filename=f'uploads/{filename}'),
-        'confidence': confidence_scores
-    })
-    
+    return jsonify(_diagnose(filepath))
 
 
 @bp.route('/capture', methods=['POST'])
 def capture():
-    """
-    Handle image capture from the camera.
-    """
+    """Diagnose a camera snapshot sent as a base64 data URL in JSON {"image": "data:image/jpeg;base64,..."}."""
+    data = request.get_json(silent=True) or {}
     try:
-        # Get the base64 image data from the request
-        data = request.get_json()
-        if not data or 'image' not in data:
-            return jsonify({'error': 'No image data provided', 'is_leaf': False})
-        
-        # Decode the base64 image
-        image_data = data['image'].split(',')[1]  # Remove the data URL prefix
-        image_bytes = base64.b64decode(image_data)
-        
-        # Save the image temporarily
-        filepath = os.path.join(str(Config.UPLOAD_FOLDER), 'capture.jpg')
-        with open(filepath, 'wb') as f:
-            f.write(image_bytes)
-        
-        # Check if it's a grape leaf
+        image_bytes = base64.b64decode(str(data.get('image', '')).split(',')[-1], validate=True)
+    except (binascii.Error, ValueError):
+        image_bytes = b''
+    if not image_bytes:
+        return jsonify({'error': 'No camera image received. Please try again.', 'is_leaf': False})
+
+    filepath = _temp_path('jpg')
+    with open(filepath, 'wb') as f:
+        f.write(image_bytes)
+    return jsonify(_diagnose(filepath))
+
+
+def _temp_path(ext):
+    # Random name: never trust the uploaded file name (it could contain "../")
+    return os.path.join(str(Config.UPLOAD_FOLDER), f"{uuid.uuid4().hex}.{ext}")
+
+
+def _diagnose(filepath):
+    """Run the leaf check and the model on one saved image, then delete it."""
+    try:
         is_leaf, leaf_message = is_grape_leaf_image(filepath)
-        
         if not is_leaf:
-            result = {
-                'prediction': 'Unsupported',
-                'confidence': 0.0,
-                'message': leaf_message,
-                'is_leaf': False
+            return {'prediction': 'Unsupported', 'confidence': 0.0, 'message': leaf_message, 'is_leaf': False}
+
+        pred = get_grape_disease_model().predict(preprocess_image(filepath), verbose=0)[0]
+        idx = int(np.argmax(pred))
+        disease, confidence = class_names[idx], float(pred[idx])
+        probabilities = {name: round(float(p), 4) for name, p in zip(class_names, pred)}
+
+        if confidence < MIN_CONFIDENCE:
+            return {
+                'prediction': 'Unsupported', 'confidence': confidence, 'is_leaf': False,
+                'probabilities': probabilities,
+                'message': ("We could not identify this leaf with confidence. Take a sharp, close photo of one "
+                            "leaf (top side) in daylight and try again."),
             }
-            return jsonify(result)
-        
-        # Preprocess and predict
-        img = preprocess_image(filepath)
-        pred = get_grape_disease_model().predict(img)[0]
-        predicted_class_index = np.argmax(pred)
-        predicted_disease = class_names[predicted_class_index]
-        confidence = float(pred[predicted_class_index])
-        
-        # Get disease information
-        disease_data = disease_info.get(predicted_disease, {})
-        symptoms = disease_data.get('symptoms', [])
-        pesticides = disease_data.get('pesticides', [])
-        prevention = disease_data.get('prevention', [])
-        
-        result = {
-            'prediction': predicted_disease,
+
+        info = disease_info.get(disease, {})
+        message = ("This grape leaf looks healthy." if disease == 'Healthy'
+                   else f"This grape leaf appears to have {disease}.")
+        return {
+            'prediction': disease,
             'confidence': confidence,
-            'message': f'This grape leaf appears to have {predicted_disease} with {confidence:.2%} confidence.',
+            'message': f"{message} Confidence: {confidence:.0%}.",
             'is_leaf': True,
+            'probabilities': probabilities,
             'disease_info': {
-                'symptoms': symptoms,
-                'pesticides': pesticides,
-                'prevention': prevention
-            }
+                'symptoms': info.get('symptoms', []),
+                'pesticides': info.get('pesticides', []),
+                'prevention': info.get('prevention', []),
+            },
         }
-        return jsonify(result)
-    
-    except Exception as e:
-        return jsonify({
-            'error': str(e), 
-            'is_leaf': True
-        })
+    except FileNotFoundError as e:
+        return {'error': str(e), 'is_leaf': True}
+    except Exception:
+        log.exception("Disease prediction failed")
+        return {'error': 'Something went wrong while analysing the photo. Please try again.', 'is_leaf': True}
+    finally:
+        try:
+            os.remove(filepath)
+        except OSError:
+            pass

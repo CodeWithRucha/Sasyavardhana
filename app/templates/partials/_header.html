@@ -1,0 +1,111 @@
+{% set bp_name = request.blueprint %}
+{% set ep = request.endpoint or '' %}
+{% set tools_active = bp_name in ['disease', 'weather', 'grape_variety', 'chatbot'] %}
+<header class="sv-header" id="svHeader">
+    <nav class="navbar navbar-expand-lg" aria-label="Main navigation">
+        <div class="container">
+            <a class="sv-brand" href="{{ url_for('main.index') }}">
+                <span class="sv-brand-mark"><i class="fas fa-seedling"></i></span>
+                Sasyavardhana
+            </a>
+
+            <div class="d-flex align-items-center gap-1 order-lg-last ms-auto ms-lg-3">
+                <div class="dropdown">
+                    <button class="sv-icon-btn" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Translate this page" title="Translate">
+                        <i class="fas fa-language fa-lg"></i>
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-end p-3">
+                        <div class="small fw-semibold mb-2">Choose language</div>
+                        <div id="google_translate_element"></div>
+                    </div>
+                </div>
+
+                <a class="sv-icon-btn" href="{{ url_for('shop.cart') }}" aria-label="Cart" title="Cart">
+                    <i class="fas fa-shopping-cart"></i>
+                    {% if cart_count %}<span class="sv-count">{{ cart_count }}</span>{% endif %}
+                </a>
+
+                {% if session.get('user_id') %}
+                    <a class="sv-icon-btn d-none d-sm-inline-grid" href="{{ url_for('farm.notifications') }}" aria-label="Notifications" title="Notifications">
+                        <i class="fas fa-bell"></i>
+                    </a>
+                    <div class="dropdown">
+                        <button class="btn btn-light-soft btn-sm d-flex align-items-center gap-2 ms-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span class="sv-avatar"><i class="fas fa-user"></i></span>
+                            <span class="d-none d-md-inline">My account</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{{ url_for('farm.dashboard') }}"><i class="fas fa-gauge"></i>Dashboard</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('farm.new_farm') }}"><i class="fas fa-plus"></i>Add a farm</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('farm.notifications') }}"><i class="fas fa-bell"></i>Notifications</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('farm.select_consultant') }}"><i class="fas fa-user-tie"></i>My consultant</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i class="fas fa-right-from-bracket"></i>Log out</a></li>
+                        </ul>
+                    </div>
+                {% elif session.get('consultant_id') %}
+                    <div class="dropdown">
+                        <button class="btn btn-light-soft btn-sm d-flex align-items-center gap-2 ms-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span class="sv-avatar"><i class="fas fa-user-tie"></i></span>
+                            <span class="d-none d-md-inline">Consultant</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="{{ url_for('consultant.consultant_dashboard') }}"><i class="fas fa-gauge"></i>Dashboard</a></li>
+                            <li><a class="dropdown-item" href="{{ url_for('consultant.consultant_profile') }}"><i class="fas fa-id-badge"></i>My profile</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i class="fas fa-right-from-bracket"></i>Log out</a></li>
+                        </ul>
+                    </div>
+                {% else %}
+                    <a class="btn btn-link text-decoration-none fw-medium d-none d-sm-inline-block text-body" href="{{ url_for('auth.login') }}">Log in</a>
+                    <a class="btn btn-primary btn-sm ms-1 d-none d-sm-inline-block" href="{{ url_for('auth.signup') }}">Get started</a>
+                {% endif %}
+
+                <button class="navbar-toggler border-0 ms-1" type="button" data-bs-toggle="collapse" data-bs-target="#svNav" aria-controls="svNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+            </div>
+
+            <div class="collapse navbar-collapse" id="svNav">
+                <ul class="navbar-nav sv-nav mx-lg-auto gap-lg-1">
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if ep == 'main.index' }}" href="{{ url_for('main.index') }}">Home</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle {{ 'active' if tools_active }}" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Smart tools</a>
+                        <ul class="dropdown-menu sv-tools-menu">
+                            <li><a class="dropdown-item {{ 'active' if bp_name == 'disease' }}" href="{{ url_for('disease.indexDis') }}">
+                                <i class="fas fa-leaf"></i><span>Leaf disease detection<small>Photo of a grape leaf → diagnosis and treatment</small></span></a></li>
+                            <li><a class="dropdown-item {{ 'active' if ep == 'weather.disease_weather' }}" href="{{ url_for('weather.disease_weather') }}">
+                                <i class="fas fa-virus"></i><span>Disease risk forecast<small>Predict disease risk from weather conditions</small></span></a></li>
+                            <li><a class="dropdown-item {{ 'active' if ep == 'weather.weather1' }}" href="{{ url_for('weather.weather1') }}">
+                                <i class="fas fa-cloud-sun"></i><span>Weather<small>Live weather and 5-day forecast for your farm</small></span></a></li>
+                            <li><a class="dropdown-item {{ 'active' if bp_name == 'grape_variety' }}" href="{{ url_for('grape_variety.grapetyperec') }}">
+                                <i class="fas fa-wine-bottle"></i><span>Variety advisor<small>Best grape variety for your soil and climate</small></span></a></li>
+                            <li><a class="dropdown-item {{ 'active' if bp_name == 'chatbot' }}" href="{{ url_for('chatbot.chatbot') }}">
+                                <i class="fas fa-robot"></i><span>AI farm assistant<small>Ask questions by text, voice or photo</small></span></a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        {% if session.get('consultant_id') %}
+                            <a class="nav-link {{ 'active' if bp_name == 'consultant' }}" href="{{ url_for('consultant.consultant_dashboard') }}">Consultant desk</a>
+                        {% else %}
+                            <a class="nav-link {{ 'active' if bp_name in ['farm'] or ep == 'main.farm_planner' }}" href="{{ url_for('main.farm_planner') }}">Farm planner</a>
+                        {% endif %}
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if bp_name == 'shop' }}" href="{{ url_for('shop.shop') }}">Shop</a>
+                    </li>
+                    {% if not session.get('user_id') and not session.get('consultant_id') %}
+                    <li class="nav-item d-sm-none">
+                        <a class="nav-link" href="{{ url_for('auth.login') }}">Log in</a>
+                    </li>
+                    <li class="nav-item d-sm-none mt-2">
+                        <a class="btn btn-primary w-100" href="{{ url_for('auth.signup') }}">Get started</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>

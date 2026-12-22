@@ -1,946 +1,302 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sasyavardhana - Farmer's Weather Dashboard</title>
-    <style>
-        /* Existing styles remain the same */
-        :root {
-            --primary: #2ecc71;
-            --secondary: #27ae60;
-            --dark: #2c3e50;
-            --light: #ecf0f1;
-            --accent: #f39c12;
-            --primary-green: #2e7d32;
-            --light-green: #4caf50;
-            --pale-green: #8bc34a;
-            --dark-green: #1b5e20;
-            --accent-green: #66bb6a;
-            --text-color: #212121;
-            --light-text: #f5f5f5;
-        }
-        
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            padding: 0;
-            background: linear-gradient(to bottom, #e8f5e9, #c8e6c9);
-            color: var(--text-color);
-            min-height: 100vh;
-            padding-top: 80px;
-        }
-        
-        /* Header styles */
-        header {
-            background-color: var(--primary);
-            color: white;
-            padding: 20px 0;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-            position: fixed;
-            width: 100%;
-            top: 0;
-            z-index: 1000;
-        }
-        
-        .nav-container {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 20px;
-        }
-        
-        .logo {
-            font-size: 1.8rem;
-            font-weight: bold;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        
-        .logo-icon {
-            font-size: 2rem;
-        }
-        
-        nav ul {
-            display: flex;
-            list-style: none;
-            gap: 20px;
-            align-items: center;
-        }
-        
-        nav a {
-            color: white;
-            text-decoration: none;
-            font-weight: 500;
-            transition: all 0.3s ease;
-            padding: 5px 10px;
-            border-radius: 5px;
-        }
-        
-        nav a:hover {
-            background-color: rgba(255, 255, 255, 0.2);
-        }
-        
-        .btn-login {
-            background-color: var(--secondary);
-            margin-left: 10px;
-        }
-        
-        .btn-login:hover {
-            background-color: #229954;
-        }
-        
-        /* Footer styles */
-        footer {
-            background-color: var(--dark);
-            color: white;
-            padding: 40px 0 20px;
-            text-align: center;
-        }
-        
-        .footer-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 30px;
-            margin-bottom: 30px;
-            text-align: left;
-        }
-        
-        .footer-section h3 {
-            color: var(--primary);
-            margin-bottom: 20px;
-            font-size: 1.3rem;
-        }
-        
-        .footer-links {
-            list-style: none;
-        }
-        
-        .footer-links li {
-            margin-bottom: 10px;
-        }
-        
-        .footer-links a {
-            color: rgba(255, 255, 255, 0.7);
-            text-decoration: none;
-            transition: all 0.3s ease;
-        }
-        
-        .footer-links a:hover {
-            color: var(--primary);
-        }
-        
-        .social-links {
-            display: flex;
-            gap: 15px;
-            margin-top: 20px;
-        }
-        
-        .social-icon {
-            width: 40px;
-            height: 40px;
-            background-color: rgba(255, 255, 255, 0.1);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            text-decoration: none;
-            transition: all 0.3s ease;
-        }
-        
-        .social-icon:hover {
-            background-color: var(--primary);
-            transform: translateY(-3px);
-        }
-        
-        .copyright {
-            margin-top: 30px;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            padding-top: 20px;
-            color: rgba(255, 255, 255, 0.7);
-            font-size: 0.9rem;
-        }
-        
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-        
-        .location-container {
-            text-align: center;
-            margin-bottom: 30px;
-            background-color: white;
-            border-radius: 10px;
-            padding: 20px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-        }
-        
-        .location-btn {
-            background-color: var(--primary-green);
-            color: white;
-            border: none;
-            padding: 12px 25px;
-            font-size: 16px;
-            border-radius: 30px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto;
-        }
-        
-        .location-btn:hover {
-            background-color: var(--dark-green);
-            transform: translateY(-2px);
-        }
-        
-        .location-icon {
-            margin-right: 8px;
-            width: 20px;
-            height: 20px;
-        }
-        
-        .search-container {
-            display: flex;
-            margin-bottom: 30px;
-            justify-content: center;
-            max-width: 600px;
-            margin-left: auto;
-            margin-right: auto;
-        }
-        
-        #cityInput {
-            padding: 12px 20px;
-            width: 100%;
-            border: 2px solid var(--light-green);
-            border-radius: 30px 0 0 30px;
-            font-size: 16px;
-            outline: none;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-        
-        #searchBtn {
-            padding: 12px 25px;
-            background-color: var(--primary-green);
-            color: white;
-            border: none;
-            border-radius: 0 30px 30px 0;
-            cursor: pointer;
-            font-size: 16px;
-            transition: background-color 0.3s;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-        
-        #searchBtn:hover {
-            background-color: var(--dark-green);
-        }
-        
-        .weather-container {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-        
-        .main-weather-card {
-            background: linear-gradient(135deg, var(--light-green), var(--primary-green));
-            border-radius: 20px;
-            padding: 30px;
-            color: white;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .weather-pattern {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            opacity: 0.1;
-            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg' %3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-        }
-        
-        .current-weather {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            position: relative;
-            z-index: 1;
-        }
-        
-        .weather-info {
-            flex: 1;
-            min-width: 280px;
-        }
-        
-        .weather-icon {
-            flex: 0 0 150px;
-            text-align: center;
-        }
-        
-        .weather-icon img {
-            width: 120px;
-            height: 120px;
-            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.2));
-        }
-        
-        .city-name {
-            font-size: 32px;
-            margin-bottom: 5px;
-            display: flex;
-            align-items: center;
-        }
-        
-        .date {
-            font-size: 18px;
-            color: rgba(255,255,255,0.9);
-            margin-bottom: 20px;
-        }
-        
-        .temperature {
-            font-size: 64px;
-            font-weight: bold;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
-        }
-        
-        .weather-description {
-            font-size: 24px;
-            margin-bottom: 10px;
-            text-transform: capitalize;
-        }
-        
-        .details-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 20px;
-            margin-top: 20px;
-        }
-        
-        .detail-card {
-            background-color: white;
-            border-radius: 15px;
-            padding: 20px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-            transition: transform 0.3s ease;
-        }
-        
-        .detail-card:hover {
-            transform: translateY(-5px);
-        }
-        
-        .detail-header {
-            display: flex;
-            align-items: center;
-            margin-bottom: 15px;
-            color: var(--primary-green);
-        }
-        
-        .detail-icon {
-            margin-right: 10px;
-            width: 24px;
-            height: 24px;
-        }
-        
-        .detail-header h3 {
-            margin: 0;
-            font-size: 18px;
-        }
-        
-        .detail-value {
-            font-size: 32px;
-            font-weight: bold;
-            color: var(--text-color);
-            margin: 10px 0;
-        }
-        
-        .detail-description {
-            color: #757575;
-            font-size: 14px;
-        }
-        
-        .forecast-section {
-            margin-top: 30px;
-        }
-        
-        .forecast-section h2 {
-            color: var(--primary-green);
-            margin-bottom: 20px;
-            text-align: center;
-        }
-        
-        .loading {
-            text-align: center;
-            padding: 40px;
-            font-size: 20px;
-            color: var(--primary-green);
-            background-color: white;
-            border-radius: 10px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-            display: none;
-        }
-        
-        .loading-spinner {
-            border: 5px solid #f3f3f3;
-            border-top: 5px solid var(--primary-green);
-            border-radius: 50%;
-            width: 50px;
-            height: 50px;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 20px;
-        }
-        
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-        
-        .error {
-            background-color: #ffebee;
-            padding: 20px;
-            border-radius: 10px;
-            margin-top: 15px;
-            text-align: center;
-            color: #c62828;
-            display: none;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-        }
-        
-        .footer {
-            text-align: center;
-            margin-top: 40px;
-            padding: 20px;
-            color: var(--primary-green);
-            font-size: 14px;
-            background-color: rgba(255,255,255,0.7);
-            border-radius: 10px;
-        }
-        
-        /* Animation for detail cards */
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        
-        .detail-card {
-            animation: fadeIn 0.5s ease forwards;
-        }
-        
-        .detail-card:nth-child(1) { animation-delay: 0.1s; }
-        .detail-card:nth-child(2) { animation-delay: 0.2s; }
-        .detail-card:nth-child(3) { animation-delay: 0.3s; }
-        .detail-card:nth-child(4) { animation-delay: 0.4s; }
-        .detail-card:nth-child(5) { animation-delay: 0.5s; }
-        .detail-card:nth-child(6) { animation-delay: 0.6s; }
-        
-        @media (max-width: 768px) {
-            .weather-icon {
-                flex: 0 0 100%;
-                order: -1;
-                margin-bottom: 15px;
-            }
-            .city-name {
-                font-size: 28px;
-                justify-content: center;
-            }
-            .temperature {
-                font-size: 48px;
-                text-align: center;
-            }
-            .weather-description {
-                text-align: center;
-            }
-            .weather-info {
-                text-align: center;
-            }
-        }
-        /* Additional styles for translate container */
-        #translate-container {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            z-index: 9999;
-        }
-        
-        #translate-button {
-            padding: 10px;
-            background-color: var(--primary-green);
-            color: white;
-            border: none;
-            cursor: pointer;
-            border-radius: 5px;
-            transition: background-color 0.3s ease;
-        }
-        
-        #translate-button:hover {
-            background-color: var(--dark-green);
-        }
-        
-        #translate-dropdown {
-            display: none;
-            max-height: 300px;
-            overflow-y: scroll;
-            border: 1px solid #ccc;
-            background: #fff;
-            padding: 10px;
-            box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.1);
-            border-radius: 5px;
-            position: absolute;
-            bottom: 50px;
-            right: 0;
-            width: 250px;
-        }
-    </style>
-</head>
-<body>
-    <!-- Existing HTML content remains the same -->
-    <header>
-        <div class="nav-container">
-            <div class="logo">
-                <span class="logo-icon">🌱</span> Sasyavardhana
-            </div>
-            <nav>
-                <ul>
-                    <li><a href="#features">Features</a></li>
-                    <li><a href="#demo">Try Demo</a></li>
-                    <li><a href="#contact">Contact</a></li>
-                    <li><a href="#" class="btn btn-login" id="logout-btn" onclick="window.location.href='/'">Log out</a></li>
-                </ul>
-            </nav>
-        </div>
-    </header>
+{% extends 'base.html' %}
+{% from 'partials/_macros.html' import page_header %}
+
+{% block title %}Weather{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/weather.css') }}">
+{% endblock %}
+
+{% block content %}
+{{ page_header('Weather', 'Live weather and 5-day forecast for your farm', 'fa-cloud-sun', [('Smart tools', None)]) }}
+
+<section class="sv-section-sm weather-page">
     <div class="container">
-        <div class="location-container">
-            <p>Start by checking the weather at your current location or search for another city</p>
-            <button id="locationBtn" class="location-btn">
-                <svg class="location-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="10" r="3"></circle>
-                    <path d="M12 2a8 8 0 0 0-8 8c0 1.892 1.156 4.29 2.21 6.242L12 22l5.79-5.758C18.844 14.29 20 11.89 20 10a8 8 0 0 0-8-8z"></path>
-                </svg>
-                Use My Location
-            </button>
-        </div>
-        <div class="search-container">
-            <input type="text" id="cityInput" placeholder="Search for a city...">
-            <button id="searchBtn">Search</button>
-        </div>
-        <div id="loading" class="loading">
-            <div class="loading-spinner"></div>
-            <p>Loading weather data...</p>
-        </div>
-        <div id="error" class="error"></div>
-        <div class="weather-container" id="weatherContainer" style="display: none;">
-            <div class="main-weather-card">
-                <div class="weather-pattern"></div>
-                <div class="current-weather">
-                    <div class="weather-info">
-                        <h2 class="city-name" id="cityName">--</h2>
-                        <div class="date" id="currentDate">--</div>
-                        <div class="temperature"><span id="temperature">--</span>°C</div>
-                        <div class="weather-description" id="weatherDescription">--</div>
+
+        <!-- Location / search -->
+        <div class="sv-card mb-4">
+            <div class="row g-3 align-items-end">
+                <div class="col-lg-7">
+                    <label for="cityInput" class="form-label">Search a city or village</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white"><i class="fas fa-location-dot text-muted"></i></span>
+                        <input type="text" id="cityInput" class="form-control" placeholder="e.g. Nashik" autocomplete="off">
+                        <button id="searchBtn" class="btn btn-primary" type="button">
+                            <span class="btn-label"><i class="fas fa-magnifying-glass me-1"></i> Search</span>
+                        </button>
                     </div>
-                    <div class="weather-icon">
-                        <img id="weatherIcon" src="/api/placeholder/120/120" alt="Weather Icon">
+                </div>
+                <div class="col-lg-5">
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="text-muted small d-none d-lg-inline">or</span>
+                        <button id="locationBtn" class="btn btn-outline-primary w-100" type="button">
+                            <span class="btn-label"><i class="fas fa-location-crosshairs me-1"></i> Use my location</span>
+                        </button>
                     </div>
                 </div>
             </div>
-            <div class="details-grid">
-                <div class="detail-card">
-                    <div class="detail-header">
-                        <svg class="detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"></path>
-                            <path d="M12 2v2"></path>
-                            <path d="M12 20v2"></path>
-                            <path d="m4.93 4.93 1.41 1.41"></path>
-                            <path d="m17.66 17.66 1.41 1.41"></path>
-                            <path d="M2 12h2"></path>
-                            <path d="M20 12h2"></path>
-                            <path d="m6.34 17.66-1.41 1.41"></path>
-                            <path d="m19.07 4.93-1.41 1.41"></path>
-                        </svg>
-                        <h3>Feels Like</h3>
+        </div>
+
+        <!-- Empty state -->
+        <div id="emptyState" class="sv-card sv-empty">
+            <i class="fas fa-cloud-sun"></i>
+            <h3 class="h5 text-body">Check the weather at your farm</h3>
+            <p class="mb-0">Use your current location or search for a city to see live conditions and a 5-day forecast.</p>
+        </div>
+
+        <!-- Loading -->
+        <div id="loading" class="sv-card text-center py-5 d-none" role="status">
+            <div class="spinner-border sv-spinner mb-3" aria-hidden="true"></div>
+            <p class="mb-0 text-muted">Loading weather data...</p>
+        </div>
+
+        <!-- Error -->
+        <div id="error" class="alert alert-danger d-none" role="alert"></div>
+
+        <!-- Results -->
+        <div id="weatherContainer" class="d-none">
+            <div class="wx-hero main-weather-card mb-4">
+                <div class="d-flex flex-column flex-sm-row align-items-center justify-content-between gap-3 text-center text-sm-start">
+                    <div>
+                        <h2 class="h4 mb-1" id="cityName">--</h2>
+                        <div class="wx-sub mb-3" id="currentDate">--</div>
+                        <div class="wx-temp"><span id="temperature">--</span>°C</div>
+                        <div class="wx-desc mt-2" id="weatherDescription">--</div>
                     </div>
-                    <div class="detail-value"><span id="feelsLike">--</span>°C</div>
-                    <div class="detail-description">Perceived temperature</div>
-                </div>
-                <div class="detail-card">
-                    <div class="detail-header">
-                        <svg class="detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 2v6"></path>
-                            <path d="M5 10H2"></path>
-                            <path d="M5 14H2"></path>
-                            <path d="M12 22v-6"></path>
-                            <path d="M19 10h3"></path>
-                            <path d="M19 14h3"></path>
-                            <circle cx="12" cy="14" r="6"></circle>
-                        </svg>
-                        <h3>Humidity</h3>
-                    </div>
-                    <div class="detail-value"><span id="humidity">--</span>%</div>
-                    <div class="detail-description">Amount of water vapor in the air</div>
-                </div>
-                <div class="detail-card">
-                    <div class="detail-header">
-                        <svg class="detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"></path>
-                            <path d="M9.6 4.6A2 2 0 1 1 11 8H2"></path>
-                            <path d="M12.6 19.4A2 2 0 1 0 14 16H2"></path>
-                        </svg>
-                        <h3>Wind Speed</h3>
-                    </div>
-                    <div class="detail-value"><span id="windSpeed">--</span> m/s</div>
-                    <div class="detail-description">How fast the air is moving</div>
-                </div>
-                <div class="detail-card">
-                    <div class="detail-header">
-                        <svg class="detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M8 2h8"></path>
-                            <path d="M12 2v7"></path>
-                            <circle cx="12" cy="14" r="5"></circle>
-                            <path d="M12 19v3"></path>
-                        </svg>
-                        <h3>Pressure</h3>
-                    </div>
-                    <div class="detail-value"><span id="pressure">--</span> hPa</div>
-                    <div class="detail-description">Atmospheric pressure at sea level</div>
-                </div>
-                <div class="detail-card">
-                    <div class="detail-header">
-                        <svg class="detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M2 12h1"></path>
-                            <path d="M5 12h1"></path>
-                            <path d="M8 12h1"></path>
-                            <path d="M11 12h1"></path>
-                            <path d="M14 12h1"></path>
-                            <path d="M17 12h1"></path>
-                            <path d="M20 12h1"></path>
-                            <path d="M12 2v1"></path>
-                            <path d="M12 5v1"></path>
-                            <path d="M12 8v1"></path>
-                            <path d="M12 11v1"></path>
-                            <path d="M12 14v1"></path>
-                            <path d="M12 17v1"></path>
-                            <path d="M12 20v1"></path>
-                        </svg>
-                        <h3>Visibility</h3>
-                    </div>
-                    <div class="detail-value"><span id="visibility">--</span> km</div>
-                    <div class="detail-description">How far you can see</div>
-                </div>
-                <div class="detail-card">
-                    <div class="detail-header">
-                        <svg class="detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path>
-                            <path d="M16 14v6"></path>
-                            <path d="M8 14v6"></path>
-                            <path d="M12 16v6"></path>
-                        </svg>
-                        <h3>Precipitation</h3>
-                    </div>
-                    <div class="detail-value"><span id="precipitation">--</span> mm</div>
-                    <div class="detail-description">Rain or snow in the last hour</div>
-                </div>
-                <div class="detail-card">
-                    <div class="detail-header">
-                        <svg class="detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="12" cy="12" r="4"></circle>
-                            <path d="M12 2v2"></path>
-                            <path d="M12 20v2"></path>
-                            <path d="m4.93 4.93 1.41 1.41"></path>
-                            <path d="m17.66 17.66 1.41 1.41"></path>
-                            <path d="M2 12h2"></path>
-                            <path d="M20 12h2"></path>
-                            <path d="m6.34 17.66-1.41 1.41"></path>
-                            <path d="m19.07 4.93-1.41 1.41"></path>
-                        </svg>
-                        <h3>Sunrise</h3>
-                    </div>
-                    <div class="detail-value"><span id="sunrise">--</span></div>
-                    <div class="detail-description">Time the sun rises</div>
-                </div>
-                <div class="detail-card">
-                    <div class="detail-header">
-                        <svg class="detail-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 10V2"></path>
-                            <path d="m4.93 10.93 1.41-1.41"></path>
-                            <path d="M2 18h2"></path>
-                            <path d="M20 18h2"></path>
-                            <path d="m19.07 10.93-1.41-1.41"></path>
-                            <path d="M22 22H2"></path>
-                            <path d="m16 18-4-4-4 4"></path>
-                        </svg>
-                        <h3>Sunset</h3>
-                    </div>
-                    <div class="detail-value"><span id="sunset">--</span></div>
-                    <div class="detail-description">Time the sun sets</div>
+                    <img id="weatherIcon" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Weather icon">
                 </div>
             </div>
+
+            <h2 class="fs-5 mb-3">Conditions</h2>
+            <div class="row g-3 mb-4">
+                {% set stats = [
+                    ('feelsLike', 'Feels like', '°C', 'fa-temperature-half', 'is-amber'),
+                    ('humidity', 'Humidity', '%', 'fa-droplet', 'is-blue'),
+                    ('windSpeed', 'Wind speed', ' m/s', 'fa-wind', ''),
+                    ('pressure', 'Pressure', ' hPa', 'fa-gauge', 'is-grape'),
+                    ('visibility', 'Visibility', ' km', 'fa-eye', ''),
+                    ('precipitation', 'Rain (last hour)', ' mm', 'fa-cloud-rain', 'is-blue'),
+                    ('sunrise', 'Sunrise', '', 'fa-sun', 'is-amber'),
+                    ('sunset', 'Sunset', '', 'fa-moon', 'is-grape'),
+                ] %}
+                {% for id, label, unit, icon, tone in stats %}
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="sv-card wx-stat d-flex align-items-center gap-3">
+                        <div class="sv-feature-icon {{ tone }}"><i class="fas {{ icon }}"></i></div>
+                        <div>
+                            <div class="wx-stat-label">{{ label }}</div>
+                            <div class="wx-stat-value"><span id="{{ id }}">--</span>{{ unit }}</div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div id="forecastSection" class="d-none">
+                <h2 class="fs-5 mb-3">5-day forecast</h2>
+                <div id="forecastList" class="row g-3"></div>
+            </div>
+
+            <p class="text-muted small mt-4 mb-0"><i class="fas fa-circle-info me-1"></i> Weather data provided by OpenWeather.</p>
         </div>
-        <div class="footer">
-            <p>Farmer's Weather Dashboard | Data provided by OpenWeather API</p>
-            <p>Get accurate weather forecasts to help with your farming decisions</p>
-        </div>
+
     </div>
-    <footer id="contact">
-        <div class="container">
-            <div class="footer-grid">
-                <div class="footer-section">
-                    <h3>About Sasyavardhana</h3>
-                    <p>We're revolutionizing agriculture with AI-powered solutions that help farmers increase yield, reduce costs, and implement sustainable practices.</p>
-                </div>
-                <div class="footer-section">
-                    <h3>Quick Links</h3>
-                    <ul class="footer-links">
-                        <li><a href="#features">Features</a></li>
-                        <li><a href="#demo">Demo</a></li>
-                        <li><a href="#">Pricing</a></li>
-                        <li><a href="#">Blog</a></li>
-                    </ul>
-                </div>
-                <div class="footer-section">
-                    <h3>Contact Us</h3>
-                    <ul class="footer-links">
-                        <li>Email: <a href="mailto:sasyavardhana@gmail.com">sasyavardhana@gmail.com</a></li>
-                        <li>Phone: +91 98765 43210</li>
-                        <li>Address: Sasyavardhana Park, Nashik</li>
-                    </ul>
-                </div>
-                <div class="footer-section">
-                    <h3>Connect With Us</h3>
-                    <p>Follow us on social media for updates and farming tips.</p>
-                    <div class="social-links">
-                        <a href="#" class="social-icon">f</a>
-                        <a href="#" class="social-icon">t</a>
-                        <a href="#" class="social-icon">in</a>
-                        <a href="#" class="social-icon">ig</a>
-                    </div>
-                </div>
-            </div>
-            <div class="copyright">
-                &copy; 2025 Sasyavardhana. All rights reserved.
-            </div>
-        </div>
-    </footer>
-    <!-- Translation Container -->
-    <div id="translate-container">
-        <button id="translate-button">🌐 Translate</button>
-        <div id="translate-dropdown">
-            <div id="google_translate_element"></div>
-        </div>
-    </div>
+</section>
+{% endblock %}
 
-    <!-- Existing scripts and content remain the same -->
-    <script>
-        // Existing script remains the same, adding translation-related scripts
-        
-        // Toggle Translate Dropdown
-        document.getElementById("translate-button").addEventListener("click", function () {
-            const dropdown = document.getElementById("translate-dropdown");
-            dropdown.style.display = 
-                dropdown.style.display === "none" || dropdown.style.display === "" 
-                    ? "block" 
-                    : "none";
-        });
+{% block scripts %}
+<script>
+(function () {
+    'use strict';
 
-        // Close dropdown when clicking outside
-        document.addEventListener('click', function(event) {
-            const translateContainer = document.getElementById('translate-container');
-            const dropdown = document.getElementById('translate-dropdown');
-            
-            if (dropdown.style.display === 'block' && 
-                !translateContainer.contains(event.target)) {
-                dropdown.style.display = 'none';
+    const API_KEY = '{{ config.OPENWEATHER_API_KEY or "" }}';
+    const BASE = 'https://api.openweathermap.org/data/2.5';
+
+    const weatherContainer = document.getElementById('weatherContainer');
+    const loading = document.getElementById('loading');
+    const error = document.getElementById('error');
+    const emptyState = document.getElementById('emptyState');
+    const locationBtn = document.getElementById('locationBtn');
+    const searchBtn = document.getElementById('searchBtn');
+    const cityInput = document.getElementById('cityInput');
+    const forecastSection = document.getElementById('forecastSection');
+    const forecastList = document.getElementById('forecastList');
+
+    const show = (el) => el.classList.remove('d-none');
+    const hide = (el) => el.classList.add('d-none');
+
+    function setBusy(busy) {
+        [locationBtn, searchBtn].forEach((btn) => {
+            btn.disabled = busy;
+            const label = btn.querySelector('.btn-label');
+            if (busy) {
+                btn.dataset.label = label.innerHTML;
+                label.innerHTML = '<span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> Loading';
+            } else if (btn.dataset.label) {
+                label.innerHTML = btn.dataset.label;
             }
         });
+    }
 
-        // Load Google Translate Script Dynamically
-        function loadGoogleTranslateScript() {
-            const script = document.createElement("script");
-            script.src = "//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
-            script.type = "text/javascript";
-            document.body.appendChild(script);
+    function startLoading() {
+        hide(emptyState);
+        hide(error);
+        hide(weatherContainer);
+        show(loading);
+        setBusy(true);
+    }
+
+    function showError(message) {
+        hide(loading);
+        setBusy(false);
+        error.innerHTML = '<i class="fas fa-circle-exclamation me-2"></i>';
+        error.appendChild(document.createTextNode(message));
+        show(error);
+    }
+
+    function formatDate(timestamp) {
+        const date = new Date(timestamp * 1000);
+        return date.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    }
+
+    function formatTime(timestamp) {
+        const date = new Date(timestamp * 1000);
+        return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function getUserLocation() {
+        if (!navigator.geolocation) {
+            showError('Geolocation is not supported by your browser. Please search for a city instead.');
+            return;
         }
-
-        // Initialize Google Translate Element
-        function googleTranslateElementInit() {
-            new google.translate.TranslateElement(
-                {
-                    pageLanguage: "en", // Default page language
-                    includedLanguages: `
-                        as,bn,gu,hi,kn,ks,ml,mr,ne,or,pa,sd,ta,te,ur,sa,bo,mai,brx,sat,dz,doi,mni,kok,lus,kha,
-                        en
-                    `,
-                    layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
-                },
-                "google_translate_element"
-            );
-        }
-
-        // Load the Translate Script
-        loadGoogleTranslateScript();
-
-        // Existing weather-related scripts from previous implementation
-        const API_KEY = '{{ config.OPENWEATHER_API_KEY or "" }}';
-        const weatherContainer = document.getElementById('weatherContainer');
-        const loading = document.getElementById('loading');
-        const error = document.getElementById('error');
-        const locationBtn = document.getElementById('locationBtn');
-
-
-        
-        
-        // Function to format date
-        function formatDate(timestamp) {
-            const date = new Date(timestamp * 1000);
-            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-            return date.toLocaleDateString('en-US', options);
-        }
-        
-        // Function to format time
-        function formatTime(timestamp) {
-            const date = new Date(timestamp * 1000);
-            return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-        }
-        
-        // Function to get user's location
-        function getUserLocation() {
-            if (navigator.geolocation) {
-                loading.style.display = 'block';
-                weatherContainer.style.display = 'none';
-                error.style.display = 'none';
-                
-                navigator.geolocation.getCurrentPosition(
-                    position => {
-                        const { latitude, longitude } = position.coords;
-                        fetchWeatherByCoords(latitude, longitude);
-                    },
-                    err => {
-                        console.error(err);
-                        loading.style.display = 'none';
-                        error.textContent = "Could not access your location. Please search for a city instead.";
-                        error.style.display = 'block';
-                    }
-                );
-            } else {
-                error.textContent = "Geolocation is not supported by your browser. Please search for a city instead.";
-                error.style.display = 'block';
+        startLoading();
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                const { latitude, longitude } = position.coords;
+                fetchWeatherByCoords(latitude, longitude);
+            },
+            (err) => {
+                console.error(err);
+                showError('Could not access your location. Please search for a city instead.');
             }
+        );
+    }
+
+    function fetchWeatherByCoords(lat, lon) {
+        fetchWeather(`${BASE}/weather?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`);
+    }
+
+    function fetchWeatherByCity(city) {
+        startLoading();
+        fetchWeather(`${BASE}/weather?q=${encodeURIComponent(city)}&appid=${API_KEY}&units=metric`);
+    }
+
+    function fetchWeather(url) {
+        if (!API_KEY) {
+            showError('Weather service is not configured yet. Please try again later.');
+            return;
         }
-        
-        // Function to fetch weather by coordinates
-        function fetchWeatherByCoords(lat, lon) {
-            const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`;
-            fetchWeather(url);
-        }
-        
-        // Function to fetch weather by city name
-        function fetchWeatherByCity(city) {
-            const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric`;
-            loading.style.display = 'block';
-            weatherContainer.style.display = 'none';
-            error.style.display = 'none';
-            fetchWeather(url);
-        }
-        
-        // Function to fetch weather data
-        function fetchWeather(url) {
-            fetch(url)
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error('City not found. Please try again with a different location.');
-                    }
-                    return response.json();
-                })
-                .then(data => {
-                    updateUI(data);
-                    loading.style.display = 'none';
-                    weatherContainer.style.display = 'block';
-                })
-                .catch(err => {
-                    console.error('Error fetching weather data:', err);
-                    loading.style.display = 'none';
-                    error.textContent = err.message;
-                    error.style.display = 'block';
-                });
-        }
-        
-        // Function to update UI with weather data
-        function updateUI(data) {
-            document.getElementById('cityName').textContent = `${data.name}, ${data.sys.country}`;
-            document.getElementById('currentDate').textContent = formatDate(data.dt);
-            document.getElementById('temperature').textContent = Math.round(data.main.temp);
-            document.getElementById('weatherDescription').textContent = data.weather[0].description;
-            document.getElementById('feelsLike').textContent = Math.round(data.main.feels_like);
-            document.getElementById('humidity').textContent = data.main.humidity;
-            document.getElementById('windSpeed').textContent = data.wind.speed;
-            document.getElementById('pressure').textContent = data.main.pressure;
-            document.getElementById('visibility').textContent = (data.visibility / 1000).toFixed(1);
-            document.getElementById('sunrise').textContent = formatTime(data.sys.sunrise);
-            document.getElementById('sunset').textContent = formatTime(data.sys.sunset);
-            
-            // Precipitation (if available)
-            const precipitation = data.rain ? data.rain['1h'] || 0 : 0;
-            document.getElementById('precipitation').textContent = precipitation;
-            
-            // Weather icon
-            const iconUrl = `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
-            document.getElementById('weatherIcon').src = iconUrl;
-            
-            // Adjust card color based on temperature
-            const mainCard = document.querySelector('.main-weather-card');
-            const temp = data.main.temp;
-            
-            if (temp > 30) {
-                mainCard.style.background = 'linear-gradient(135deg, #ff9800, #ff5722)';
-            } else if (temp > 20) {
-                mainCard.style.background = 'linear-gradient(135deg, #8bc34a, #4caf50)';
-            } else if (temp > 10) {
-                mainCard.style.background = 'linear-gradient(135deg, #4caf50, #2e7d32)';
-            } else if (temp > 0) {
-                mainCard.style.background = 'linear-gradient(135deg, #2196f3, #1976d2)';
-            } else {
-                mainCard.style.background = 'linear-gradient(135deg, #90caf9, #42a5f5)';
-            }
-        }
-        
-        // Event listener for location button
-        locationBtn.addEventListener('click', getUserLocation);
-        
-        // Event listener for search button
-        document.getElementById('searchBtn').addEventListener('click', () => {
-            const city = document.getElementById('cityInput').value.trim();
-            if (city) {
-                fetchWeatherByCity(city);
-            }
-        });
-        
-        // Event listener for Enter key in search input
-        document.getElementById('cityInput').addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') {
-                const city = document.getElementById('cityInput').value.trim();
-                if (city) {
-                    fetchWeatherByCity(city);
+        fetch(url)
+            .then((response) => {
+                if (!response.ok) {
+                    throw new Error('City not found. Please try again with a different location.');
                 }
-            }
+                return response.json();
+            })
+            .then((data) => {
+                updateUI(data);
+                hide(loading);
+                setBusy(false);
+                show(weatherContainer);
+                if (data.coord) fetchForecast(data.coord.lat, data.coord.lon);
+            })
+            .catch((err) => {
+                console.error('Error fetching weather data:', err);
+                showError(err.message || 'Could not load weather data. Please try again.');
+            });
+    }
+
+    function updateUI(data) {
+        document.getElementById('cityName').textContent = `${data.name}, ${data.sys.country}`;
+        document.getElementById('currentDate').textContent = formatDate(data.dt);
+        document.getElementById('temperature').textContent = Math.round(data.main.temp);
+        document.getElementById('weatherDescription').textContent = data.weather[0].description;
+        document.getElementById('feelsLike').textContent = Math.round(data.main.feels_like);
+        document.getElementById('humidity').textContent = data.main.humidity;
+        document.getElementById('windSpeed').textContent = data.wind.speed;
+        document.getElementById('pressure').textContent = data.main.pressure;
+        document.getElementById('visibility').textContent =
+            typeof data.visibility === 'number' ? (data.visibility / 1000).toFixed(1) : '--';
+        document.getElementById('sunrise').textContent = formatTime(data.sys.sunrise);
+        document.getElementById('sunset').textContent = formatTime(data.sys.sunset);
+
+        const precipitation = data.rain ? data.rain['1h'] || 0 : 0;
+        document.getElementById('precipitation').textContent = precipitation;
+
+        const icon = document.getElementById('weatherIcon');
+        icon.src = `https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png`;
+        icon.alt = data.weather[0].description;
+    }
+
+    // 5-day forecast: one card per day (min/max, icon from the reading closest to midday)
+    function fetchForecast(lat, lon) {
+        hide(forecastSection);
+        fetch(`${BASE}/forecast?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`)
+            .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
+            .then((data) => renderForecast(data.list || []))
+            .catch((err) => console.warn('Forecast unavailable:', err));
+    }
+
+    function renderForecast(list) {
+        const days = {};
+        const today = new Date().toDateString();
+        list.forEach((item) => {
+            const d = new Date(item.dt * 1000);
+            const key = d.toDateString();
+            if (key === today) return;
+            const day = days[key] || (days[key] = { date: d, min: Infinity, max: -Infinity, pick: item });
+            day.min = Math.min(day.min, item.main.temp_min);
+            day.max = Math.max(day.max, item.main.temp_max);
+            const diff = (it) => Math.abs(new Date(it.dt * 1000).getHours() - 12);
+            if (diff(item) < diff(day.pick)) day.pick = item;
         });
-        
-        // Initialize the app - prompt user to use their location
-        document.addEventListener('DOMContentLoaded', function() {
-            // Don't automatically get location on load, wait for button click
-            error.style.display = 'none';
-            loading.style.display = 'none';
+
+        const entries = Object.values(days).slice(0, 5);
+        if (!entries.length) return;
+
+        forecastList.innerHTML = '';
+        entries.forEach((day) => {
+            const col = document.createElement('div');
+            col.className = 'col-6 col-md-4 col-lg';
+            const w = day.pick.weather[0];
+            col.innerHTML = `
+                <div class="sv-card forecast-item">
+                    <div class="forecast-day">${day.date.toLocaleDateString('en-US', { weekday: 'short' })}</div>
+                    <div class="text-muted small">${day.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</div>
+                    <img src="https://openweathermap.org/img/wn/${w.icon}@2x.png" alt="">
+                    <div class="forecast-desc mb-1"></div>
+                    <div><strong>${Math.round(day.max)}°</strong> <span class="text-muted">/ ${Math.round(day.min)}°</span></div>
+                </div>`;
+            col.querySelector('.forecast-desc').textContent = w.description;
+            forecastList.appendChild(col);
         });
-        
-        // Rest of the existing script remains unchanged
-        // (All previous functions like formatDate, getUserLocation, fetchWeather, etc.)
-    </script>
-</body>
-</html>
+        show(forecastSection);
+    }
+
+    function searchCity() {
+        const city = cityInput.value.trim();
+        if (city) {
+            fetchWeatherByCity(city);
+        } else {
+            cityInput.focus();
+        }
+    }
+
+    locationBtn.addEventListener('click', getUserLocation);
+    searchBtn.addEventListener('click', searchCity);
+    cityInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') searchCity();
+    });
+})();
+</script>
+{% endblock %}

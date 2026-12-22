@@ -2,12 +2,6 @@
 
 # Class labels for grape diseases
 class_names = ['Black Rot', 'Leaf Blight', 'Healthy', 'ESCA']
-class_namesgrape = {
-    1: "Healthy",  # Swapped from 0
-    0: "Blotch Apple",  # Swapped from 1
-    2: "Rotten Apple",
-    3: "Scab Apple"
-}
 
 # Disease Information Dictionary
 disease_info = {
